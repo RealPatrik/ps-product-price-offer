@@ -6,6 +6,8 @@ if (!defined('_PS_VERSION_')) {
 
 final class ProductPriceOfferStore
 {
+    public const COPY_WINDOW_SECONDS = 60;
+
     private Db $db;
 
     public function __construct(private int $shopId)
@@ -158,19 +160,33 @@ final class ProductPriceOfferStore
 
     public function allowRequest(string $key): bool
     {
+        return $this->consumeRateLimit($key, 3600, 30);
+    }
+
+    public function allowCopy(string $key): bool
+    {
+        return $this->consumeRateLimit('copy|' . $key, self::COPY_WINDOW_SECONDS, 120);
+    }
+
+    private function consumeRateLimit(string $key, int $windowSeconds, int $limit): bool
+    {
         // Keep only an expiring keyed digest of the connection address for rate limiting.
         $now = time();
-        $hour = intdiv($now, 3600);
-        $bucket = hash_hmac('sha256', $this->shopId . '|' . $hour . '|' . $key, _COOKIE_KEY_);
+        $window = intdiv($now, $windowSeconds);
+        $bucket = hash_hmac('sha256', $this->shopId . '|' . $window . '|' . $key, _COOKIE_KEY_);
         $table = self::table('limit');
-        $this->db->execute("DELETE FROM $table WHERE expires_at < $now LIMIT 100");
 
         if (!$this->db->execute("INSERT INTO $table (bucket, expires_at) VALUES (" . self::literal($bucket) . ', '
-            . (($hour + 1) * 3600) . ') ON DUPLICATE KEY UPDATE hits = IF(hits < 30, hits + 1, hits)')) {
-            return false;
+            . (($window + 1) * $windowSeconds) . ") ON DUPLICATE KEY UPDATE hits = IF(hits < $limit, hits + 1, hits)")) {
+            throw new RuntimeException('Could not update the price offer rate limit.');
         }
 
-        return $this->db->Affected_Rows() > 0;
+        if ($this->db->Affected_Rows() === 0) {
+            return false;
+        }
+        $this->db->execute("DELETE FROM $table WHERE expires_at <= $now LIMIT 100");
+
+        return true;
     }
 
     public function request(string $nonce): ?array

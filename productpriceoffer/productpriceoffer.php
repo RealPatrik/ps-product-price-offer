@@ -29,7 +29,7 @@ class ProductPriceOffer extends Module
     {
         $this->name = 'productpriceoffer';
         $this->tab = 'pricing_promotion';
-        $this->version = '0.1.0';
+        $this->version = '0.1.1';
         $this->author = 'Patrik Kramár';
         $this->bootstrap = true;
         $this->ps_versions_compliancy = ['min' => '9.2.0', 'max' => '9.2.99'];
@@ -56,7 +56,19 @@ class ProductPriceOffer extends Module
 
     public function uninstall()
     {
-        return parent::uninstall() && Configuration::deleteByName(self::SETTINGS) && ProductPriceOfferStore::uninstall();
+        // Keep the module registered, but inactive in every shop, while its data is removed.
+        $error = 'Odinštalovanie modulu sa nedokončilo. Skontrolujte databázové záznamy a odinštalovanie zopakujte.';
+        try {
+            if ($this->disable(true) && ProductPriceOfferStore::uninstall()
+                && Configuration::deleteByName(self::SETTINGS) && parent::uninstall()) {
+                return true;
+            }
+        } catch (Throwable $exception) {
+            throw new PrestaShopException($error, 0, $exception);
+        }
+
+        // The module manager can delete the files even if uninstall() returns false.
+        throw new PrestaShopException($error);
     }
 
     public function repository(): ProductPriceOfferStore

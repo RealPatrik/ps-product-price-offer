@@ -39,7 +39,16 @@ class ProductPriceOfferOfferModuleFrontController extends ModuleFrontController
         if ($input('ppo_action') === 'copy') {
             if ($nonce && $this->offer['settings']['track']) {
                 try {
-                    $this->module->repository()->recordCopy($this->offer['id'], $this->module->copyBrowserId());
+                    $store = $this->module->repository();
+                    if (!$store->allowCopy((string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'))) {
+                        header('Retry-After: ' . ProductPriceOfferStore::COPY_WINDOW_SECONDS);
+                        http_response_code(429);
+                        exit;
+                    }
+                    if (!$store->recordCopy($this->offer['id'], $this->module->copyBrowserId())) {
+                        http_response_code(503);
+                        exit;
+                    }
                 } catch (Throwable $exception) {
                     http_response_code(503);
                     exit;
