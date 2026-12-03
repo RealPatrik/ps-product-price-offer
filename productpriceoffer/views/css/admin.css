@@ -1,0 +1,183 @@
+.ppo-admin {
+  --ppo-border: #dee3e8;
+  --ppo-ink: #263345;
+  --ppo-accent: #186e8a;
+}
+
+.ppo-admin [hidden] {
+  display: none !important;
+}
+
+.ppo-admin .ppo-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--ppo-border);
+}
+
+.ppo-admin .ppo-nav a {
+  padding: 10px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ppo-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ppo-admin .ppo-nav a:hover {
+  text-decoration: underline;
+}
+
+.ppo-admin .ppo-nav a[aria-current="page"] {
+  border-color: var(--ppo-accent);
+  color: var(--ppo-accent);
+}
+
+.ppo-admin :is(a, summary):focus-visible {
+  outline: 2px solid var(--ppo-accent);
+  outline-offset: 3px;
+}
+
+.ppo-admin .ppo-panel {
+  padding: clamp(16px, 2.5vw, 32px);
+}
+
+.ppo-admin .ppo-panel > h3 {
+  height: auto;
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-transform: none;
+}
+
+.ppo-admin .ppo-panel h4 {
+  margin: 28px 0 12px;
+}
+
+.ppo-admin .ppo-form {
+  max-width: 760px;
+}
+
+.ppo-admin .ppo-form .form-group {
+  margin-bottom: 20px;
+}
+
+.ppo-admin .ppo-form > .form-group > .form-control {
+  max-width: 420px;
+}
+
+.ppo-admin .ppo-choice {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ppo-admin .ppo-fieldset {
+  margin: 24px 0 0;
+  padding: 0;
+  min-inline-size: 0;
+  border: 0;
+}
+
+.ppo-admin .ppo-fieldset legend {
+  margin: 0 0 10px;
+  border: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.ppo-admin .ppo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  column-gap: 24px;
+}
+
+.ppo-admin .ppo-disclosure,
+.ppo-admin .ppo-language {
+  border-top: 1px solid var(--ppo-border);
+}
+
+.ppo-admin .ppo-disclosure + .ppo-disclosure {
+  border-bottom: 1px solid var(--ppo-border);
+}
+
+.ppo-admin :is(.ppo-disclosure, .ppo-language) > summary {
+  padding: 13px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ppo-admin .ppo-disclosure-content {
+  padding: 4px 0 12px;
+  max-width: 760px;
+}
+
+.ppo-admin .ppo-period,
+.ppo-admin .ppo-actions,
+.ppo-admin .ppo-csv-actions,
+.ppo-admin .ppo-csv-actions form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.ppo-admin .ppo-actions {
+  margin-top: 20px;
+}
+
+.ppo-admin .ppo-actions-top {
+  margin: 0 0 18px;
+}
+
+.ppo-admin .ppo-csv-actions {
+  margin-top: 16px;
+  gap: 12px 24px;
+}
+
+.ppo-admin .ppo-csv-actions input[type="file"] {
+  display: block;
+  max-width: 100%;
+}
+
+.ppo-admin .ppo-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin: 24px 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--ppo-border);
+}
+
+.ppo-admin .ppo-metrics dt {
+  font-weight: 500;
+}
+
+.ppo-admin .ppo-metrics dd {
+  margin: 2px 0 0;
+  color: var(--ppo-ink);
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.ppo-admin .ppo-table-section {
+  min-width: 0;
+}
+
+.ppo-admin .table-responsive {
+  margin-bottom: 18px;
+  overflow-x: auto;
+}
+
+.ppo-admin .table td {
+  padding-block: 10px;
+}
+
+.ppo-admin .ppo-request-note {
+  margin-top: 4px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

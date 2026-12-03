@@ -50,16 +50,19 @@ final class ProductPriceOfferCompetitorCsv
             $id = trim($row['id'] ?? '');
             $active = trim($row['active']);
             $categoryIds = trim($row['category_ids']);
-            $categoryIds = $categoryIds === '' ? [] : array_map('trim', explode('|', $categoryIds));
+            $allCategories = $categoryIds === '*';
+            $categoryIds = $allCategories || $categoryIds === '' ? [] : array_map('trim', explode('|', $categoryIds));
 
             if ($name === '' || !mb_check_encoding($name, 'UTF-8') || mb_strlen($name) > 120 || str_contains($name, "\0")
                 || ($id !== '' && !self::validId($id)) || !in_array($active, ['0', '1'], true)
-                || ($active === '1' && !$categoryIds) || array_filter($categoryIds, static fn ($value) => !self::validId($value))) {
+                || ($active === '1' && !$allCategories && !$categoryIds)
+                || array_filter($categoryIds, static fn ($value) => !self::validId($value))) {
                 throw new InvalidArgumentException('', $record);
             }
 
             $rows[] = ['record' => $record, 'id' => (int) $id, 'name' => $name, 'domain' => trim($row['domain']),
-                'active' => $active === '1', 'category_ids' => array_values(array_unique(array_map('intval', $categoryIds)))];
+                'active' => $active === '1', 'all_categories' => $allCategories,
+                'category_ids' => array_values(array_unique(array_map('intval', $categoryIds)))];
         }
 
         return $rows;
@@ -75,7 +78,7 @@ final class ProductPriceOfferCompetitorCsv
             $categories = $assignments[$id] ?? [];
             sort($categories, SORT_NUMERIC);
             fputcsv($stream, [$id, self::needsPrefix($name) ? "'" . $name : $name, $competitor['domain'],
-                (int) $competitor['active'], implode('|', $categories)], ';', '"', '', "\r\n");
+                (int) $competitor['active'], $competitor['all_categories'] ? '*' : implode('|', $categories)], ';', '"', '', "\r\n");
         }
     }
 

@@ -25,6 +25,16 @@ class ProductPriceOfferOfferModuleFrontController extends ModuleFrontController
         header('Cache-Control: private, no-store');
         $rawId = Tools::getValue('id_product');
         $this->offer = is_scalar($rawId) ? $this->module->productOffer((int) $rawId) : null;
+        if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && Tools::getValue('ppo_fragment') === '1') {
+            header('Content-Type: text/html; charset=UTF-8');
+            header('X-Robots-Tag: noindex, nofollow');
+            if ($this->offer) {
+                echo $this->module->renderDialog($this->offer);
+            } else {
+                http_response_code(404);
+            }
+            exit;
+        }
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
             $receipt = Tools::getValue('received', '');
             $this->received = $this->offer && is_string($receipt)

@@ -1,6 +1,7 @@
 <?php
 
 use PrestaShop\PrestaShop\Adapter\SymfonyContainer;
+use PrestaShop\PrestaShop\Core\Context\LegacyControllerContext;
 use PrestaShopBundle\Security\Admin\UserTokenManager;
 
 if (!defined('_PS_VERSION_')) {
@@ -33,7 +34,7 @@ class ProductPriceOffer extends Module
     {
         $this->name = 'productpriceoffer';
         $this->tab = 'pricing_promotion';
-        $this->version = '0.1.3';
+        $this->version = '0.1.4';
         $this->author = 'Patrik Kramár';
         $this->bootstrap = true;
         $this->ps_versions_compliancy = ['min' => '9.2.0', 'max' => '9.2.99'];
@@ -114,12 +115,21 @@ class ProductPriceOffer extends Module
 
     public function hookActionFrontControllerSetMedia(array $params): void
     {
-        if (($this->context->controller->php_self ?? null) === 'product') {
-            $this->addStyles();
-            // A versioned deferred script stays out of the theme's unversioned CCC bundle.
-            $this->context->controller->registerJavascript('module-productpriceoffer', 'modules/' . $this->name
-                . '/views/js/offer.js', ['position' => 'bottom', 'priority' => 150, 'attributes' => 'defer', 'version' => $this->version]);
+        $offer = $this->productOffer($this->currentProductId());
+        if (!$offer) {
+            return;
         }
+
+        Media::addJsDef(['productPriceOffer' => [
+            'name' => $offer['name'],
+            'selector' => $offer['settings']['selector'],
+            'dialogUrl' => $this->formUrl($offer['id'], ['ppo_fragment' => '1']),
+        ]]);
+        $this->addStyles();
+        // The script must stay out of the theme's unversioned CCC bundle.
+        $this->context->controller->registerJavascript('module-productpriceoffer', 'modules/' . $this->name
+            . '/views/js/offer.js', ['position' => 'bottom', 'priority' => 150, 'attributes' => 'defer',
+                'version' => $this->version . '.' . filemtime(__DIR__ . '/views/js/offer.js')]);
     }
 
     public function hookDisplayProductAdditionalInfo(array $params): string
@@ -162,7 +172,7 @@ class ProductPriceOffer extends Module
         return $this->renderDialog($offer, $link, false);
     }
 
-    private function renderDialog(array $offer, string $link, bool $inert): string
+    public function renderDialog(array $offer, string $link = '', bool $inert = false): string
     {
         $this->context->smarty->assign($this->formVars($offer) + [
             'ppo_field_id' => 'ppo-popup',
@@ -182,7 +192,8 @@ class ProductPriceOffer extends Module
 
     private function currentProductId(): int
     {
-        if (($this->context->controller->php_self ?? null) !== 'product' || Tools::getValue('action') === 'quickview') {
+        if (($this->context->controller->php_self ?? null) !== 'product' || Tools::getValue('action') === 'quickview'
+            || Tools::getValue('quickview') === '1') {
             return 0;
         }
 
@@ -362,77 +373,133 @@ class ProductPriceOffer extends Module
             return $this->displayWarning($this->trans('Select a specific shop in the multistore switcher.', [], 'Modules.Productpriceoffer.Admin'));
         }
 
-        $url = $this->context->link->getAdminLink('AdminModules', true, [], ['configure' => $this->name]);
-        $categories = $this->adminCategories();
-        $languages = Language::getLanguages(false, (int) $this->context->shop->id);
+        $baseUrl = $this->context->link->getAdminLink('AdminModules', true, [], ['configure' => $this->name]);
+        $action = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? self::posted('ppo_admin_action') : '';
+        $section = match ($action) {
+            'competitor', 'import_competitors', 'export_competitors' => 'competitors',
+            'settings' => 'settings',
+            'filter' => 'statistics',
+            'erase' => 'requests',
+            default => Tools::getValue('ppo_section', 'settings'),
+        };
+        if (!in_array($section, ['settings', 'competitors', 'statistics', 'requests'], true)) {
+            $section = 'settings';
+        }
+        $url = $baseUrl . '&ppo_section=' . $section;
+        $editing = $section === 'competitors' && (Tools::getValue('ppo_edit') !== false || $action === 'competitor');
+        $categories = $editing || $action === 'import_competitors' ? $this->adminCategories() : [];
+        $languages = $section === 'settings' ? Language::getLanguages(false, (int) $this->context->shop->id) : [];
+        $container = SymfonyContainer::getInstance();
         $message = '';
-        if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && self::posted('ppo_admin_action') !== '') {
-            $tokens = SymfonyContainer::getInstance()?->get(UserTokenManager::class);
+        if ($action !== '') {
+            $tokens = $container?->get(UserTokenManager::class);
             if (!$tokens || !$tokens->isTokenValid()) {
                 return $this->displayError($this->trans('The form has expired. Refresh the page.', [], 'Modules.Productpriceoffer.Admin'));
             }
             $error = $this->saveAdminAction($categories, $languages);
             if ($error === '') {
-                $anchor = self::posted('ppo_admin_action') === 'import_competitors' ? '#ppo-competitors' : '';
-                Tools::redirectAdmin($url . '&ppo_saved=1' . $anchor);
+                $page = $action === 'erase' ? '&ppo_requests=' . max(1, min(100000, (int) Tools::getValue('ppo_requests'))) : '';
+                Tools::redirectAdmin($url . $page . '&ppo_saved=1');
             }
             $message = $this->displayError($error);
         } elseif (Tools::getValue('ppo_saved') === '1') {
             $message = $this->displayConfirmation($this->trans('Changes saved.', [], 'Modules.Productpriceoffer.Admin'));
         }
 
+        $media = $container?->get(LegacyControllerContext::class);
+        $media?->addCSS($this->getPathUri() . 'views/css/admin.css');
+        $media?->addJS($this->getPathUri() . 'views/js/admin.js?' . $this->version);
+
+        $view = match ($section) {
+            'competitors' => $this->adminCompetitors($editing, $action, $categories),
+            'statistics' => $this->adminStatistics($url),
+            'requests' => $this->adminRequests($url),
+            default => ['ppo_settings' => $this->settings(), 'ppo_languages' => $languages],
+        };
+        $this->context->smarty->assign($view + [
+            'ppo_base_url' => $baseUrl,
+            'ppo_admin_url' => $url,
+            'ppo_section' => $section,
+        ]);
+
+        return $message . $this->fetch('module:productpriceoffer/views/templates/admin/configure.tpl');
+    }
+
+    private function adminCompetitors(bool $editing, string $action, array $categories): array
+    {
         $store = $this->repository();
         $competitors = $store->competitors();
+        $assignments = $store->competitorCategories();
+        if (!$editing) {
+            return ['ppo_competitors' => $competitors, 'ppo_assigned' => $assignments,
+                'ppo_editing' => false, 'ppo_csv_open' => $action === 'import_competitors'];
+        }
+
         $selectedId = max(0, (int) Tools::getValue('ppo_edit'));
-        $selected = ['id_competitor' => 0, 'name' => '', 'domain' => '', 'active' => 1];
+        $selected = ['id_competitor' => 0, 'name' => '', 'domain' => '', 'active' => 1, 'all_categories' => 0];
         foreach ($competitors as $competitor) {
             if ((int) $competitor['id_competitor'] === $selectedId) {
                 $selected = $competitor;
                 break;
             }
         }
-        $assignments = $store->competitorCategories();
         $selectedCategories = $assignments[$selected['id_competitor']] ?? [];
+        if ($action === 'competitor') {
+            $selected = [
+                'id_competitor' => max(0, (int) self::posted('ppo_competitor_id')),
+                'name' => self::posted('ppo_competitor_name'),
+                'domain' => self::posted('ppo_competitor_domain'),
+                'active' => self::posted('ppo_competitor_active') === '1',
+                'all_categories' => self::posted('ppo_all_categories') === '1',
+            ];
+            $selectedCategories = array_map('intval', $this->selectedCategoryIds($categories));
+        }
         foreach ($categories as &$category) {
             $category['selected'] = in_array((int) $category['id_category'], $selectedCategories, true);
             $depth = max(0, min(30, (int) $category['level_depth'] - 1));
             $category['indent'] = $depth ? str_repeat('—', $depth) . ' ' : '';
         }
         unset($category);
+
+        return ['ppo_editing' => true, 'ppo_selected' => $selected, 'ppo_categories' => $categories];
+    }
+
+    private function adminStatistics(string $url): array
+    {
         $from = $this->validDate(Tools::getValue('ppo_from'), date('Y-m-d', strtotime('-29 days')));
         $to = $this->validDate(Tools::getValue('ppo_to'), date('Y-m-d'));
         if ($from > $to) {
             [$from, $to] = [$to, $from];
         }
         $statsPage = max(1, min(100000, (int) Tools::getValue('ppo_page')));
-        $requestPage = max(1, min(100000, (int) Tools::getValue('ppo_requests')));
+        $store = $this->repository();
         [$totals, $stats] = $store->stats($from, $to, (int) $this->context->language->id, $statsPage, 25);
         $displayedProducts = array_slice($stats, 0, 25);
         $insights = $store->requestInsights($from, $to, (int) $this->context->language->id, array_column($displayedProducts, 'id_product'));
-        // Fetch one row beyond the page to establish whether a next page exists.
-        $requests = $store->requests($requestPage, 25);
         $statsUrl = $url . '&ppo_from=' . $from . '&ppo_to=' . $to;
-        $this->context->smarty->assign([
-            'ppo_admin_url' => $url,
-            'ppo_settings' => $this->settings(),
-            'ppo_languages' => $languages,
-            'ppo_competitors' => $competitors,
-            'ppo_selected' => $selected,
-            'ppo_categories' => $categories,
-            'ppo_assigned' => $assignments,
+
+        return [
             'ppo_from' => $from,
             'ppo_to' => $to,
             'ppo_totals' => $totals + ['copies' => 0, 'browsers' => 0, 'requests' => 0],
             'ppo_stats' => $displayedProducts,
             'ppo_insights' => $insights,
-            'ppo_requests' => array_slice($requests, 0, 25),
-            'ppo_stats_prev' => $statsPage > 1 ? $statsUrl . '&ppo_page=' . ($statsPage - 1) . '#ppo-statistics' : '',
-            'ppo_stats_next' => count($stats) > 25 ? $statsUrl . '&ppo_page=' . ($statsPage + 1) . '#ppo-statistics' : '',
-            'ppo_requests_prev' => $requestPage > 1 ? $statsUrl . '&ppo_requests=' . ($requestPage - 1) . '#ppo-requests' : '',
-            'ppo_requests_next' => count($requests) > 25 ? $statsUrl . '&ppo_requests=' . ($requestPage + 1) . '#ppo-requests' : '',
-        ]);
+            'ppo_stats_prev' => $statsPage > 1 ? $statsUrl . '&ppo_page=' . ($statsPage - 1) : '',
+            'ppo_stats_next' => count($stats) > 25 ? $statsUrl . '&ppo_page=' . ($statsPage + 1) : '',
+        ];
+    }
 
-        return $message . $this->fetch('module:productpriceoffer/views/templates/admin/configure.tpl');
+    private function adminRequests(string $url): array
+    {
+        $page = max(1, min(100000, (int) Tools::getValue('ppo_requests')));
+        $requests = $this->repository()->requests($page, 25);
+
+        return [
+            'ppo_request_url' => $url . '&ppo_requests=' . $page,
+            'ppo_requests' => array_slice($requests, 0, 25),
+            'ppo_requests_prev' => $page > 1 ? $url . '&ppo_requests=' . ($page - 1) : '',
+            'ppo_requests_next' => count($requests) > 25 ? $url . '&ppo_requests=' . ($page + 1) : '',
+        ];
     }
 
     private function validDate(mixed $value, string $fallback): string
@@ -454,6 +521,13 @@ class ProductPriceOffer extends Module
             INNER JOIN `' . _DB_PREFIX_ . 'category_shop` cs ON cs.id_category = c.id_category AND cs.id_shop = ' . $shopId . '
             INNER JOIN `' . _DB_PREFIX_ . 'category_lang` cl ON cl.id_category = c.id_category AND cl.id_shop = '
             . $shopId . ' AND cl.id_lang = ' . $languageId . ' WHERE c.id_parent > 0 ORDER BY c.nleft, c.id_category') ?: [];
+    }
+
+    private function selectedCategoryIds(array $categories): array
+    {
+        $selection = $_POST['ppo_category_ids'] ?? [];
+
+        return is_array($selection) ? array_intersect(array_column($categories, 'id_category'), array_filter($selection, 'is_string')) : [];
     }
 
     private function saveAdminAction(array $categories, array $languages): string
@@ -509,14 +583,17 @@ class ProductPriceOffer extends Module
                 $name = self::posted('ppo_competitor_name');
                 $domain = self::domain(self::posted('ppo_competitor_domain'));
                 $active = self::posted('ppo_competitor_active') === '1';
-                $selection = $_POST['ppo_category_ids'] ?? [];
-                $ids = is_array($selection) ? array_intersect(array_column($categories, 'id_category'), array_filter($selection, 'is_string')) : [];
-                if ($name === '' || mb_strlen($name) > 120 || !$domain || ($active && !$ids)) {
-                    return $this->trans('Enter the store name and domain. Select at least one category for an active store.', [], 'Modules.Productpriceoffer.Admin');
+                $allCategories = self::posted('ppo_all_categories') === '1';
+                $ids = $this->selectedCategoryIds($categories);
+                if ($name === '' || mb_strlen($name) > 120 || !$domain) {
+                    return $this->trans('Enter the store name and domain.', [], 'Modules.Productpriceoffer.Admin');
+                }
+                if ($active && !$allCategories && !$ids) {
+                    return $this->trans('Choose all categories or select at least one category.', [], 'Modules.Productpriceoffer.Admin');
                 }
                 $id = max(0, (int) self::posted('ppo_competitor_id'));
 
-                return $this->repository()->saveCompetitor($id, $name, $domain, $active, $ids)
+                return $this->repository()->saveCompetitor($id, $name, $domain, $active, $allCategories, $ids)
                     ? '' : $this->trans('The store could not be saved.', [], 'Modules.Productpriceoffer.Admin');
 
             case 'erase':
@@ -527,7 +604,7 @@ class ProductPriceOffer extends Module
                 $from = $this->validDate(self::posted('ppo_from'), date('Y-m-d', strtotime('-29 days')));
                 $to = $this->validDate(self::posted('ppo_to'), date('Y-m-d'));
                 Tools::redirectAdmin($this->context->link->getAdminLink('AdminModules', true, [],
-                    ['configure' => $this->name, 'ppo_from' => $from, 'ppo_to' => $to]) . '#ppo-statistics');
+                    ['configure' => $this->name, 'ppo_section' => 'statistics', 'ppo_from' => $from, 'ppo_to' => $to]));
                 break;
         }
 

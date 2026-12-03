@@ -390,6 +390,54 @@
         <source>The competitor CSV could not be exported.</source>
         <target>The competitor CSV could not be exported.</target>
       </trans-unit>
+      <trans-unit id="62f5d708d6ad1fa1ddd9429a65cccbea">
+        <source>All categories</source>
+        <target>All categories</target>
+      </trans-unit>
+      <trans-unit id="cd8a9c32f39cd54b08d6954a7eb8330b">
+        <source>Back to stores</source>
+        <target>Back to stores</target>
+      </trans-unit>
+      <trans-unit id="5727d016d671de9db273eb1e2c497fcd">
+        <source>Choose all categories or select at least one category.</source>
+        <target>Choose all categories or select at least one category.</target>
+      </trans-unit>
+      <trans-unit id="bbd76f6ddaa54c0cf6635462d7ac9bda">
+        <source>Enter the store name and domain.</source>
+        <target>Enter the store name and domain.</target>
+      </trans-unit>
+      <trans-unit id="bf7397d4e977007f0fe47d9ea9547462">
+        <source>How statistics are calculated</source>
+        <target>How statistics are calculated</target>
+      </trans-unit>
+      <trans-unit id="7bed2c902292c502dc736f36ef1f10d1">
+        <source>Includes categories created in the future in this shop.</source>
+        <target>Includes categories created in the future in this shop.</target>
+      </trans-unit>
+      <trans-unit id="ce7a197bc999e6f4f3287544278e5be7">
+        <source>No competitor stores yet.</source>
+        <target>No competitor stores yet.</target>
+      </trans-unit>
+      <trans-unit id="49565cfe62fd96925f5106392326a978">
+        <source>Offer text by language</source>
+        <target>Offer text by language</target>
+      </trans-unit>
+      <trans-unit id="015f4659d256afc872e17914df57edca">
+        <source>Privacy and theme</source>
+        <target>Privacy and theme</target>
+      </trans-unit>
+      <trans-unit id="116504b10ee16989688144bd98cc4bfb">
+        <source>Selected categories</source>
+        <target>Selected categories</target>
+      </trans-unit>
+      <trans-unit id="f4f70727dc34561dfde1a3c529b6205c">
+        <source>Settings</source>
+        <target>Settings</target>
+      </trans-unit>
+      <trans-unit id="11c897ef99722acaab8b33f940ee4ee9">
+        <source>Use the export as a template. Enter * for all categories or separate category IDs with |. Use 1 for active or 0 for disabled.</source>
+        <target>Use the export as a template. Enter * for all categories or separate category IDs with |. Use 1 for active or 0 for disabled.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -7,6 +7,7 @@ if (!defined('_PS_VERSION_')) {
 final class ProductPriceOfferStore
 {
     public const COPY_WINDOW_SECONDS = 60;
+    private const ALL_CATEGORIES_COLUMN = 'all_categories TINYINT UNSIGNED NOT NULL DEFAULT 0';
     private const REPORT_COLUMNS = [
         'report_category' => 'INT UNSIGNED NULL',
         'report_competitor' => 'INT UNSIGNED NULL',
@@ -41,6 +42,7 @@ final class ProductPriceOfferStore
                 name VARCHAR(120) NOT NULL,
                 domain VARCHAR(253) CHARACTER SET ascii NOT NULL,
                 active TINYINT UNSIGNED NOT NULL DEFAULT 1,
+                " . self::ALL_CATEGORIES_COLUMN . ",
                 PRIMARY KEY (id_competitor), KEY (id_shop, active)",
             'category' => "
                 id_competitor INT UNSIGNED NOT NULL,
@@ -99,13 +101,23 @@ final class ProductPriceOfferStore
 
     public static function upgradeReporting(): bool
     {
+        return self::addMissingColumns('request', self::reportColumnDefinitions());
+    }
+
+    public static function upgradeCompetitorScope(): bool
+    {
+        return self::addMissingColumns('competitor', ['all_categories' => self::ALL_CATEGORIES_COLUMN]);
+    }
+
+    private static function addMissingColumns(string $name, array $columns): bool
+    {
         $db = Db::getInstance();
-        $table = self::table('request');
+        $table = self::table($name);
         $existing = $db->executeS('SHOW COLUMNS FROM ' . $table, true, false);
         if (!$existing) {
             return false;
         }
-        $missing = array_diff_key(self::reportColumnDefinitions(), array_flip(array_column($existing, 'Field')));
+        $missing = array_diff_key($columns, array_flip(array_column($existing, 'Field')));
 
         return !$missing || $db->execute('ALTER TABLE ' . $table . ' ADD COLUMN ' . implode(', ADD COLUMN ', $missing));
     }
@@ -138,7 +150,7 @@ final class ProductPriceOfferStore
 
     public function competitorsForExport(): array
     {
-        $rows = $this->db->executeS('SELECT c.id_competitor, c.name, c.domain, c.active, m.id_category FROM '
+        $rows = $this->db->executeS('SELECT c.id_competitor, c.name, c.domain, c.active, c.all_categories, m.id_category FROM '
             . self::table('competitor') . ' c LEFT JOIN ' . self::table('category') . ' m ON m.id_competitor = c.id_competitor'
             . ' WHERE c.id_shop = ' . $this->shopId . ' ORDER BY c.name, c.id_competitor, m.id_category', true, false);
         if ($rows === false) {
@@ -159,18 +171,20 @@ final class ProductPriceOfferStore
 
     public function availableCompetitors(int $productId): array
     {
-        return $this->db->executeS('SELECT DISTINCT c.id_competitor, c.name, c.domain
+        return $this->db->executeS('SELECT c.id_competitor, c.name, c.domain
             FROM ' . self::table('competitor') . ' c
-            INNER JOIN ' . self::table('category') . ' m ON m.id_competitor = c.id_competitor
-            INNER JOIN `' . _DB_PREFIX_ . 'category_product` cp ON cp.id_category = m.id_category
-            INNER JOIN `' . _DB_PREFIX_ . 'category_shop` cs ON cs.id_category = m.id_category AND cs.id_shop = c.id_shop
-            WHERE c.active = 1 AND c.id_shop = ' . $this->shopId . ' AND cp.id_product = ' . $productId
-            . ' ORDER BY c.name, c.id_competitor') ?: [];
+            WHERE c.active = 1 AND c.id_shop = ' . $this->shopId . '
+            AND (c.all_categories = 1 OR EXISTS (
+                SELECT 1 FROM ' . self::table('category') . ' m
+                INNER JOIN `' . _DB_PREFIX_ . 'category_product` cp ON cp.id_category = m.id_category
+                INNER JOIN `' . _DB_PREFIX_ . 'category_shop` cs ON cs.id_category = m.id_category AND cs.id_shop = c.id_shop
+                WHERE m.id_competitor = c.id_competitor AND cp.id_product = ' . $productId . '
+            )) ORDER BY c.name, c.id_competitor') ?: [];
     }
 
-    public function saveCompetitor(int $id, string $name, string $domain, bool $active, array $categoryIds): bool
+    public function saveCompetitor(int $id, string $name, string $domain, bool $active, bool $allCategories, array $categoryIds): bool
     {
-        return $this->competitorTransaction(fn () => $this->writeCompetitor($id, $name, $domain, $active, $categoryIds));
+        return $this->competitorTransaction(fn () => $this->writeCompetitor($id, $name, $domain, $active, $allCategories, $categoryIds));
     }
 
     public function importCompetitors(array $rows): bool
@@ -211,7 +225,7 @@ final class ProductPriceOfferStore
             unset($row);
 
             foreach ($rows as $row) {
-                if (!$this->writeCompetitor($row['id'], $row['name'], $row['domain'], $row['active'], $row['category_ids'])) {
+                if (!$this->writeCompetitor($row['id'], $row['name'], $row['domain'], $row['active'], $row['all_categories'], $row['category_ids'])) {
                     return false;
                 }
             }
@@ -241,9 +255,10 @@ final class ProductPriceOfferStore
         }
     }
 
-    private function writeCompetitor(int $id, string $name, string $domain, bool $active, array $categoryIds): bool
+    private function writeCompetitor(int $id, string $name, string $domain, bool $active, bool $allCategories, array $categoryIds): bool
     {
-        $values = ['name' => pSQL($name, true), 'domain' => pSQL($domain), 'active' => (int) $active];
+        $values = ['name' => pSQL($name, true), 'domain' => pSQL($domain), 'active' => (int) $active,
+            'all_categories' => (int) $allCategories];
         if ($id === 0) {
             if (!$this->db->insert('ppo_competitor', $values + ['id_shop' => $this->shopId])) {
                 return false;
@@ -261,7 +276,7 @@ final class ProductPriceOfferStore
             return false;
         }
         $rows = [];
-        foreach ($categoryIds as $categoryId) {
+        foreach ($allCategories ? [] : $categoryIds as $categoryId) {
             $rows[] = ['id_competitor' => $id, 'id_category' => (int) $categoryId];
         }
 
