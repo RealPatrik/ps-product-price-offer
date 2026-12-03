@@ -342,6 +342,54 @@
         <source>You do not have permission to configure this module.</source>
         <target>K nastavení modulu nemáte oprávnění.</target>
       </trans-unit>
+      <trans-unit id="dcf90f69c496b62b00cc33af4fbb46d8">
+        <source>CSV import and export</source>
+        <target>Import a export CSV</target>
+      </trans-unit>
+      <trans-unit id="4ab7ba3b731e2f2734e6cc73a9fbaf11">
+        <source>Use the export as a template. Separate category IDs with | and use 1 for active or 0 for disabled.</source>
+        <target>Export použijte jako šablonu. ID kategorií oddělte znakem |. Hodnota 1 znamená aktivní, hodnota 0 vypnutý záznam.</target>
+      </trans-unit>
+      <trans-unit id="d5133742a089df44319dfff0d8c6366f">
+        <source>An ID updates that store. Leave it empty to match by domain or add a new store. Imported rows replace the category assignments for those stores.</source>
+        <target>ID aktualizuje daný e-shop. Prázdné pole vyhledá shodu podle domény nebo přidá nový e-shop. Importované řádky nahradí přiřazení kategorií těchto e-shopů.</target>
+      </trans-unit>
+      <trans-unit id="c04f1e4841a6af78088d6ccf6f3a8a76">
+        <source>Export CSV</source>
+        <target>Exportovat CSV</target>
+      </trans-unit>
+      <trans-unit id="0072cbeb5f794500f2d517af49b9d7e1">
+        <source>CSV file</source>
+        <target>Soubor CSV</target>
+      </trans-unit>
+      <trans-unit id="28ec2d08ef97978d3e7776c33a75592a">
+        <source>Import CSV</source>
+        <target>Importovat CSV</target>
+      </trans-unit>
+      <trans-unit id="0e7fc0123a9e484e3caa837a5e4e5513">
+        <source>Upload a UTF-8 CSV file of up to 1 MB.</source>
+        <target>Nahrajte soubor CSV v kódování UTF-8 o velikosti do 1 MB.</target>
+      </trans-unit>
+      <trans-unit id="b69ca9e381dfbe7cfe3ce48da43c20cd">
+        <source>Import up to 1,000 competitors at a time.</source>
+        <target>Najednou importujte nejvýše 1 000 konkurenčních e-shopů.</target>
+      </trans-unit>
+      <trans-unit id="5ad6c96e192de3dfebacaf0ac3b02b30">
+        <source>CSV record %record% is invalid or conflicts with another store. Check the ID, name, domain, status and categories.</source>
+        <target>Záznam CSV č. %record% je neplatný nebo je v konfliktu s jiným e-shopem. Zkontrolujte ID, název, doménu, stav a kategorie.</target>
+      </trans-unit>
+      <trans-unit id="a932b11dd72194d9e0ca86d9fe261501">
+        <source>Invalid CSV header. Use the exported file as a template.</source>
+        <target>Neplatné záhlaví CSV. Jako šablonu použijte exportovaný soubor.</target>
+      </trans-unit>
+      <trans-unit id="3b72cece5341ae99d930471c32fefbd6">
+        <source>CSV import failed. The competitor list was not changed.</source>
+        <target>Import CSV se nezdařil. Seznam konkurentů se nezměnil.</target>
+      </trans-unit>
+      <trans-unit id="19aeb5d95362e19b6a4ff2eefde4a0d2">
+        <source>The competitor CSV could not be exported.</source>
+        <target>Seznam konkurentů se nepodařilo exportovat do CSV.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

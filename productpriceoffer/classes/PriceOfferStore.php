@@ -136,6 +136,27 @@ final class ProductPriceOfferStore
         return $result;
     }
 
+    public function competitorsForExport(): array
+    {
+        $rows = $this->db->executeS('SELECT c.id_competitor, c.name, c.domain, c.active, m.id_category FROM '
+            . self::table('competitor') . ' c LEFT JOIN ' . self::table('category') . ' m ON m.id_competitor = c.id_competitor'
+            . ' WHERE c.id_shop = ' . $this->shopId . ' ORDER BY c.name, c.id_competitor, m.id_category', true, false);
+        if ($rows === false) {
+            throw new RuntimeException();
+        }
+        $competitors = [];
+        $assignments = [];
+        foreach ($rows as $row) {
+            $id = (int) $row['id_competitor'];
+            $competitors[$id] = $row;
+            if ($row['id_category'] !== null) {
+                $assignments[$id][] = (int) $row['id_category'];
+            }
+        }
+
+        return [$competitors, $assignments];
+    }
+
     public function availableCompetitors(int $productId): array
     {
         return $this->db->executeS('SELECT DISTINCT c.id_competitor, c.name, c.domain
@@ -149,36 +170,102 @@ final class ProductPriceOfferStore
 
     public function saveCompetitor(int $id, string $name, string $domain, bool $active, array $categoryIds): bool
     {
+        return $this->competitorTransaction(fn () => $this->writeCompetitor($id, $name, $domain, $active, $categoryIds));
+    }
+
+    public function importCompetitors(array $rows): bool
+    {
+        return $this->competitorTransaction(function () use ($rows): bool {
+            $existing = $this->db->executeS('SELECT id_competitor, domain FROM ' . self::table('competitor')
+                . ' WHERE id_shop = ' . $this->shopId, true, false);
+            if ($existing === false) {
+                return false;
+            }
+            $byId = [];
+            $byDomain = [];
+            foreach ($existing as $competitor) {
+                $id = (int) $competitor['id_competitor'];
+                $byId[$id] = true;
+                $byDomain[strtolower($competitor['domain'])][] = $id;
+            }
+
+            $targets = [];
+            foreach ($rows as &$row) {
+                $id = $row['id'];
+                if ($id === 0) {
+                    $matches = $byDomain[$row['domain']] ?? [];
+                    if (count($matches) > 1) {
+                        throw new InvalidArgumentException('', $row['record']);
+                    }
+                    $id = $matches[0] ?? 0;
+                } elseif (!isset($byId[$id])) {
+                    throw new InvalidArgumentException('', $row['record']);
+                }
+                $target = $id ?: $row['domain'];
+                if (isset($targets[$target])) {
+                    throw new InvalidArgumentException('', $row['record']);
+                }
+                $targets[$target] = true;
+                $row['id'] = $id;
+            }
+            unset($row);
+
+            foreach ($rows as $row) {
+                if (!$this->writeCompetitor($row['id'], $row['name'], $row['domain'], $row['active'], $row['category_ids'])) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+    }
+
+    private function competitorTransaction(callable $write): bool
+    {
         if (!$this->db->execute('START TRANSACTION')) {
             return false;
         }
+        $committed = false;
         try {
-            $values = ['name' => pSQL($name, true), 'domain' => pSQL($domain), 'active' => (int) $active];
-            if ($id === 0) {
-                if (!$this->db->insert('ppo_competitor', $values + ['id_shop' => $this->shopId])) {
-                    return false;
-                }
-                $id = (int) $this->db->Insert_ID();
-            } else {
-                $where = 'id_competitor = ' . $id . ' AND id_shop = ' . $this->shopId;
-                if (!$this->db->executeS('SELECT id_competitor FROM ' . self::table('competitor') . ' WHERE ' . $where . ' FOR UPDATE', true, false)
-                    || !$this->db->update('ppo_competitor', $values, $where)) {
-                    return false;
-                }
-            }
-
-            if (!$this->db->delete('ppo_category', 'id_competitor = ' . $id)) {
+            // Serialize manual and CSV edits within a shop, including when there are no competitors yet.
+            if (!$this->db->executeS('SELECT id_shop FROM `' . _DB_PREFIX_ . 'shop` WHERE id_shop = '
+                . $this->shopId . ' FOR UPDATE', true, false) || !$write()) {
                 return false;
             }
-            $rows = [];
-            foreach ($categoryIds as $categoryId) {
-                $rows[] = ['id_competitor' => $id, 'id_category' => (int) $categoryId];
-            }
 
-            return (!$rows || $this->db->insert('ppo_category', $rows)) && $this->db->execute('COMMIT');
+            return $committed = $this->db->execute('COMMIT');
         } finally {
-            $this->db->execute('ROLLBACK');
+            if (!$committed) {
+                $this->db->execute('ROLLBACK');
+            }
         }
+    }
+
+    private function writeCompetitor(int $id, string $name, string $domain, bool $active, array $categoryIds): bool
+    {
+        $values = ['name' => pSQL($name, true), 'domain' => pSQL($domain), 'active' => (int) $active];
+        if ($id === 0) {
+            if (!$this->db->insert('ppo_competitor', $values + ['id_shop' => $this->shopId])) {
+                return false;
+            }
+            $id = (int) $this->db->Insert_ID();
+        } else {
+            $where = 'id_competitor = ' . $id . ' AND id_shop = ' . $this->shopId;
+            if (!$this->db->executeS('SELECT id_competitor FROM ' . self::table('competitor') . ' WHERE ' . $where . ' FOR UPDATE', true, false)
+                || !$this->db->update('ppo_competitor', $values, $where)) {
+                return false;
+            }
+        }
+
+        if (!$this->db->delete('ppo_category', 'id_competitor = ' . $id)) {
+            return false;
+        }
+        $rows = [];
+        foreach ($categoryIds as $categoryId) {
+            $rows[] = ['id_competitor' => $id, 'id_category' => (int) $categoryId];
+        }
+
+        return !$rows || $this->db->insert('ppo_category', $rows);
     }
 
     public function recordCopy(int $productId, string $browserId): bool

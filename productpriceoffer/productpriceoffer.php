@@ -8,6 +8,7 @@ if (!defined('_PS_VERSION_')) {
 }
 
 require_once __DIR__ . '/classes/PriceOfferStore.php';
+require_once __DIR__ . '/classes/CompetitorCsv.php';
 
 class ProductPriceOffer extends Module
 {
@@ -32,7 +33,7 @@ class ProductPriceOffer extends Module
     {
         $this->name = 'productpriceoffer';
         $this->tab = 'pricing_promotion';
-        $this->version = '0.1.2';
+        $this->version = '0.1.3';
         $this->author = 'Patrik Kramár';
         $this->bootstrap = true;
         $this->ps_versions_compliancy = ['min' => '9.2.0', 'max' => '9.2.99'];
@@ -372,7 +373,8 @@ class ProductPriceOffer extends Module
             }
             $error = $this->saveAdminAction($categories, $languages);
             if ($error === '') {
-                Tools::redirectAdmin($url . '&ppo_saved=1');
+                $anchor = self::posted('ppo_admin_action') === 'import_competitors' ? '#ppo-competitors' : '';
+                Tools::redirectAdmin($url . '&ppo_saved=1' . $anchor);
             }
             $message = $this->displayError($error);
         } elseif (Tools::getValue('ppo_saved') === '1') {
@@ -497,6 +499,12 @@ class ProductPriceOffer extends Module
                 return Configuration::updateValue(self::SETTINGS, base64_encode(json_encode($settings, JSON_INVALID_UTF8_SUBSTITUTE)), false,
                     null, (int) $this->context->shop->id) ? '' : $this->trans('Settings could not be saved.', [], 'Modules.Productpriceoffer.Admin');
 
+            case 'import_competitors':
+                return $this->importCompetitors($categories);
+
+            case 'export_competitors':
+                return $this->exportCompetitors();
+
             case 'competitor':
                 $name = self::posted('ppo_competitor_name');
                 $domain = self::domain(self::posted('ppo_competitor_domain'));
@@ -524,5 +532,63 @@ class ProductPriceOffer extends Module
         }
 
         return $this->trans('Unknown action.', [], 'Modules.Productpriceoffer.Admin');
+    }
+
+    private function importCompetitors(array $categories): string
+    {
+        $file = $_FILES['ppo_competitor_csv'] ?? [];
+        $path = $file['tmp_name'] ?? null;
+        if (($file['error'] ?? null) !== UPLOAD_ERR_OK || !is_string($path) || !is_uploaded_file($path)
+            || ($file['size'] ?? 0) > ProductPriceOfferCompetitorCsv::MAX_BYTES || !($stream = fopen($path, 'rb'))) {
+            return $this->trans('Upload a UTF-8 CSV file of up to 1 MB.', [], 'Modules.Productpriceoffer.Admin');
+        }
+
+        try {
+            $rows = ProductPriceOfferCompetitorCsv::read($stream);
+            $categoryIds = array_fill_keys(array_column($categories, 'id_category'), true);
+            foreach ($rows as &$row) {
+                $domain = mb_check_encoding($row['domain'], 'UTF-8') ? self::domain($row['domain']) : null;
+                if (!$domain || array_diff_key(array_fill_keys($row['category_ids'], true), $categoryIds)) {
+                    throw new InvalidArgumentException('', $row['record']);
+                }
+                $row['domain'] = $domain;
+            }
+            unset($row);
+            if ($this->repository()->importCompetitors($rows)) {
+                return '';
+            }
+        } catch (LengthException $exception) {
+            return $this->trans('Import up to 1,000 competitors at a time.', [], 'Modules.Productpriceoffer.Admin');
+        } catch (InvalidArgumentException $exception) {
+            if ($exception->getCode() > 0) {
+                return $this->trans('CSV record %record% is invalid or conflicts with another store. Check the ID, name, domain, status and categories.', ['%record%' => $exception->getCode()], 'Modules.Productpriceoffer.Admin');
+            }
+
+            return $this->trans('Invalid CSV header. Use the exported file as a template.', [], 'Modules.Productpriceoffer.Admin');
+        } catch (Throwable $exception) {
+            PrestaShopLogger::addLog('ProductPriceOffer: competitor CSV import failed.', 3);
+        } finally {
+            fclose($stream);
+        }
+
+        return $this->trans('CSV import failed. The competitor list was not changed.', [], 'Modules.Productpriceoffer.Admin');
+    }
+
+    private function exportCompetitors(): string
+    {
+        try {
+            [$competitors, $assignments] = $this->repository()->competitorsForExport();
+        } catch (Throwable $exception) {
+            return $this->trans('The competitor CSV could not be exported.', [], 'Modules.Productpriceoffer.Admin');
+        }
+
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="competitor-stores.csv"');
+        header('Cache-Control: private, no-store');
+        header('X-Content-Type-Options: nosniff');
+        $stream = fopen('php://output', 'wb');
+        ProductPriceOfferCompetitorCsv::write($stream, $competitors, $assignments);
+        fclose($stream);
+        exit;
     }
 }

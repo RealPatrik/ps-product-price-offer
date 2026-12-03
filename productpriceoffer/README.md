@@ -12,6 +12,20 @@ Modul `productpriceoffer` pre PrestaShop 9.2.x. Zákazníkovi umožní požiada�
 
 Pri aktualizácii z `0.1.0` alebo `0.1.1` nahrajte nový ZIP cez rovnaké tlačidlo. Aktualizácia zachová existujúce nastavenia, žiadosti aj štatistiky. Vlastný nadpis a text z predchádzajúcich verzií sa priradí predvolenému jazyku obchodu.
 
+## Hromadný import a export konkurentov
+
+V sekcii **Konkurenčné e-shopy** stiahnite **Exportovať CSV**. Export obsahuje aj neaktívne e-shopy a slúži ako šablóna. Súbor uložte v kódovaní UTF-8. Export používa bodkočiarku, import prijíma aj čiarku ako oddeľovač stĺpcov. Po úpravách použite **Importovať CSV**.
+
+| Stĺpec | Hodnota |
+| --- | --- |
+| `id` | Existujúce ID v tomto obchode. Pri prázdnej hodnote modul vyhľadá konkurenta podľa domény alebo pridá nový záznam. Pri viacerých záznamoch s rovnakou doménou zadajte ID. Celý stĺpec je nepovinný. |
+| `name` | Názov e-shopu. |
+| `domain` | Doména, napríklad `example.com`. |
+| `active` | `1` pre aktívny, `0` pre vypnutý záznam. |
+| `category_ids` | ID kategórií z aktuálneho obchodu, napríklad `12\|34`. Pre aktívny e-shop zadajte aspoň jednu kategóriu. |
+
+Import nahradí priradenie kategórií iba pri riadkoch zo súboru. Existujúce ID konkurentov sa pri aktualizácii zachovajú. Chybný riadok zastaví celý import. Jeden súbor môže mať najviac 1 MB a 1 000 záznamov.
+
 ## Správanie na produkte
 
 - Modul zachytáva kopírovanie textu označeného v názve produktu. Po prvom kopírovaní na otvorenej stránke zobrazí okno. Bežné kopírovanie do schránky pokračuje. Pri manuálnom otvorení sa kopírovanie nepripočíta.

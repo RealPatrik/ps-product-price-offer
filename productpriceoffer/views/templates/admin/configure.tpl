@@ -44,6 +44,20 @@
 
 <div class="panel" id="ppo-competitors">
   <h3>{l s='Competitor stores' d='Modules.Productpriceoffer.Admin'}</h3>
+  <div class="well">
+    <h4>{l s='CSV import and export' d='Modules.Productpriceoffer.Admin'}</h4>
+    <p>{l s='Use the export as a template. Separate category IDs with | and use 1 for active or 0 for disabled.' d='Modules.Productpriceoffer.Admin'}</p>
+    <p>{l s='An ID updates that store. Leave it empty to match by domain or add a new store. Imported rows replace the category assignments for those stores.' d='Modules.Productpriceoffer.Admin'}</p>
+    <form method="post" action="{$ppo_admin_url|escape:'html':'UTF-8'}#ppo-competitors" class="form-inline">
+      <button class="btn btn-default" type="submit" name="ppo_admin_action" value="export_competitors">{l s='Export CSV' d='Modules.Productpriceoffer.Admin'}</button>
+    </form>
+    <form method="post" action="{$ppo_admin_url|escape:'html':'UTF-8'}#ppo-competitors" enctype="multipart/form-data" class="form-inline">
+      <input type="hidden" name="ppo_admin_action" value="import_competitors">
+      <label for="ppo-competitor-csv">{l s='CSV file' d='Modules.Productpriceoffer.Admin'}</label>
+      <input id="ppo-competitor-csv" type="file" name="ppo_competitor_csv" accept=".csv,text/csv" required>
+      <button class="btn btn-primary" type="submit">{l s='Import CSV' d='Modules.Productpriceoffer.Admin'}</button>
+    </form>
+  </div>
   {if $ppo_competitors}
     <div class="table-responsive">
       <table class="table">
