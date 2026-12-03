@@ -1,0 +1,10 @@
+Kedvezőbb ár iránti kérés
+
+Termék: {txt_product_name}
+A termék linkje: {txt_product_url}
+Versenytárs webáruháza: {txt_competitor_name}
+Az ajánlat linkje: {txt_offer_url}
+Ár: {txt_offer_price} {txt_currency}
+A vásárló e-mail-címe: {txt_email}
+
+Megjegyzés: {txt_note}

@@ -1,0 +1,10 @@
+Anfrage nach einem besseren Preis
+
+Produkt: {txt_product_name}
+Produktlink: {txt_product_url}
+Wettbewerber: {txt_competitor_name}
+Angebotslink: {txt_offer_url}
+Preis: {txt_offer_price} {txt_currency}
+E-Mail-Adresse des Kunden: {txt_email}
+
+Anmerkung: {txt_note}

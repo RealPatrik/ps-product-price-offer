@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en-US" target-language="en-US" datatype="plaintext" original="modules/productpriceoffer">
+    <body>
+      <trans-unit id="dc50e2f34873aa34e97c3b69502e22cc">
+        <source>Ask for a better price</source>
+        <target>Ask for a better price</target>
+      </trans-unit>
+      <trans-unit id="402784f5f14c30e7309a135ba6be531f">
+        <source>Back to the product</source>
+        <target>Back to the product</target>
+      </trans-unit>
+      <trans-unit id="9b0b9e1bc7367f53dfe657c0510ea038">
+        <source>Choose a store</source>
+        <target>Choose a store</target>
+      </trans-unit>
+      <trans-unit id="3c62b9dcfe365792b2fbb6e15dc82c80">
+        <source>Close dialog</source>
+        <target>Close dialog</target>
+      </trans-unit>
+      <trans-unit id="69565dad0b39ef0d694ff38954748504">
+        <source>Competitor price (%currency%)</source>
+        <target>Competitor price (%currency%)</target>
+      </trans-unit>
+      <trans-unit id="b4bdbc4d4bb1a91d95e13334c0bb681e">
+        <source>Competitor store</source>
+        <target>Competitor store</target>
+      </trans-unit>
+      <trans-unit id="560ce3fbf321a146ede59a0f004d5a04">
+        <source>E.g. 99.90</source>
+        <target>E.g. 99.90</target>
+      </trans-unit>
+      <trans-unit id="14ee592dc0bfb12a634a2a3612362cd6">
+        <source>Enter a positive price with no more than two decimal places.</source>
+        <target>Enter a positive price with no more than two decimal places.</target>
+      </trans-unit>
+      <trans-unit id="d68c7cd2cdc561bc55a5b8e6d8c4dd6c">
+        <source>Enter a valid email address.</source>
+        <target>Enter a valid email address.</target>
+      </trans-unit>
+      <trans-unit id="068a6374625f7f7ff1811d8e05837656">
+        <source>Enter the full product link on the domain of the selected store.</source>
+        <target>Enter the full product link on the domain of the selected store.</target>
+      </trans-unit>
+      <trans-unit id="9c51e999c265962aa8a03b280cc2b6e4">
+        <source>Enter the price for one item including tax. For products with variants, use the default variant.</source>
+        <target>Enter the price for one item including tax. For products with variants, use the default variant.</target>
+      </trans-unit>
+      <trans-unit id="bbe91fe01e457db6f255a75948aa6050">
+        <source>Found a lower price? Ask for a better offer</source>
+        <target>Found a lower price? Ask for a better offer</target>
+      </trans-unit>
+      <trans-unit id="97f2f401bdc56b99541b5df70dc76130">
+        <source>Have you found this product cheaper?</source>
+        <target>Have you found this product cheaper?</target>
+      </trans-unit>
+      <trans-unit id="55aa6463c1fb78cc22992f6472fd3cab">
+        <source>Link to the product on the competitor site</source>
+        <target>Link to the product on the competitor site</target>
+      </trans-unit>
+      <trans-unit id="b3ccbc57cdbc9c38eb75e35cedd3a08d">
+        <source>Note (optional)</source>
+        <target>Note (optional)</target>
+      </trans-unit>
+      <trans-unit id="7be9b3c216c4e6e7a624f8020bcd956b">
+        <source>One of the fields contains invalid text or is too long.</source>
+        <target>One of the fields contains invalid text or is too long.</target>
+      </trans-unit>
+      <trans-unit id="799213627002aef294ddf5e0b7ef1f40">
+        <source>Price offer unavailable</source>
+        <target>Price offer unavailable</target>
+      </trans-unit>
+      <trans-unit id="56c34c6410dd45c5cec44149ad0ce037">
+        <source>Privacy policy</source>
+        <target>Privacy policy</target>
+      </trans-unit>
+      <trans-unit id="93810d5d7cea339e2570c2465359c602">
+        <source>Request for a better price</source>
+        <target>Request for a better price</target>
+      </trans-unit>
+      <trans-unit id="38db5889f114cb6ad3d031e962919ce2">
+        <source>Select a store listed for this product.</source>
+        <target>Select a store listed for this product.</target>
+      </trans-unit>
+      <trans-unit id="042890c53311937b47ab91b2588e8ca4">
+        <source>Thank you. We will check the offer and reply to the email address you provided.</source>
+        <target>Thank you. We will check the offer and reply to the email address you provided.</target>
+      </trans-unit>
+      <trans-unit id="5b5aece62a7a982963560a27f395f8af">
+        <source>The form has expired. Please submit it again.</source>
+        <target>The form has expired. Please submit it again.</target>
+      </trans-unit>
+      <trans-unit id="74be1775c42e8df0715db942ae67b5c9">
+        <source>The request could not be delivered by email. Please try submitting it again later.</source>
+        <target>The request could not be delivered by email. Please try submitting it again later.</target>
+      </trans-unit>
+      <trans-unit id="61e62081b5ffe89aaacd25140b4ebcc1">
+        <source>The request could not be sent. Please reopen the form.</source>
+        <target>The request could not be sent. Please reopen the form.</target>
+      </trans-unit>
+      <trans-unit id="31054c985bb8fd4c600f86ed148609d5">
+        <source>The request is being processed or the settings changed during submission. Please try submitting it again.</source>
+        <target>The request is being processed or the settings changed during submission. Please try submitting it again.</target>
+      </trans-unit>
+      <trans-unit id="44a1c450fd45674c615756426246721f">
+        <source>The shop currency changed. Check the price in the displayed currency and submit the form again.</source>
+        <target>The shop currency changed. Check the price in the displayed currency and submit the form again.</target>
+      </trans-unit>
+      <trans-unit id="507eb7eeafc23e4613226107a2fb1cf8">
+        <source>Too many requests were received in the past hour. Please try again later.</source>
+        <target>Too many requests were received in the past hour. Please try again later.</target>
+      </trans-unit>
+      <trans-unit id="1caeff4a4d0398b3491d3e1dd2789323">
+        <source>We could not process your request right now. Please try again in a moment.</source>
+        <target>We could not process your request right now. Please try again in a moment.</target>
+      </trans-unit>
+      <trans-unit id="b0818961594917527c6cf2dcb678836d">
+        <source>We offer selected products at lower prices than comparable online stores. If you have found a lower price, send us the link. We will check the price and get back to you with a better offer.</source>
+        <target>We offer selected products at lower prices than comparable online stores. If you have found a lower price, send us the link. We will check the price and get back to you with a better offer.</target>
+      </trans-unit>
+      <trans-unit id="8294f7376923df7d4313f3ec3ab87dcd">
+        <source>We received your request</source>
+        <target>We received your request</target>
+      </trans-unit>
+      <trans-unit id="8a66f54c794cb0649cca76ad55db6b72">
+        <source>We will use your email address to respond to your request.</source>
+        <target>We will use your email address to respond to your request.</target>
+      </trans-unit>
+      <trans-unit id="15bbb9d0bbf25e8d2978de1168c749dc">
+        <source>Website</source>
+        <target>Website</target>
+      </trans-unit>
+      <trans-unit id="37085c527633bf8dcba8fef4ae113566">
+        <source>You cannot request a better price for this product at the moment.</source>
+        <target>You cannot request a better price for this product at the moment.</target>
+      </trans-unit>
+      <trans-unit id="d554d9bf0cd8f79c215600eeb77825e8">
+        <source>Your email</source>
+        <target>Your email</target>
+      </trans-unit>
+      <trans-unit id="6c14243a57a1c71f6b6767f932f769d0">
+        <source>Your request is still being processed. Please try again in a moment.</source>
+        <target>Your request is still being processed. Please try again in a moment.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

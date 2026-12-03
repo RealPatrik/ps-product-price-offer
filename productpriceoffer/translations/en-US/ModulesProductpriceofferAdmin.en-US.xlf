@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en-US" target-language="en-US" datatype="plaintext" original="modules/productpriceoffer">
+    <body>
+      <trans-unit id="a95e559eebcc0f924eb4a0b38df000d1">
+        <source>Accepted requests</source>
+        <target>Accepted requests</target>
+      </trans-unit>
+      <trans-unit id="4d3d769b812b6faa6b76e1a8abaece2d">
+        <source>Active</source>
+        <target>Active</target>
+      </trans-unit>
+      <trans-unit id="983bf13eabf7905b8535f7c055510bff">
+        <source>Active store</source>
+        <target>Active store</target>
+      </trans-unit>
+      <trans-unit id="a305d83effe73fa7824aee624ae3cc99">
+        <source>Add another store</source>
+        <target>Add another store</target>
+      </trans-unit>
+      <trans-unit id="070cc1132f506dc257d39eb834cc4938">
+        <source>Add store</source>
+        <target>Add store</target>
+      </trans-unit>
+      <trans-unit id="5aa7c1ccaadc6c17386ff188613ff9ae">
+        <source>Add your first store and select its categories. The offer appears on products with at least one matching store.</source>
+        <target>Add your first store and select its categories. The offer appears on products with at least one matching store.</target>
+      </trans-unit>
+      <trans-unit id="31f1863600b28c62b73eeeb1293ca22e">
+        <source>Average price difference</source>
+        <target>Average price difference</target>
+      </trans-unit>
+      <trans-unit id="a03f178b700345f2d9b9944a0888f8b9">
+        <source>Browsers with copy events</source>
+        <target>Browsers with copy events</target>
+      </trans-unit>
+      <trans-unit id="3adbdb3ac060038aa0e6e6c138ef9873">
+        <source>Category</source>
+        <target>Category</target>
+      </trans-unit>
+      <trans-unit id="3c158cce6f10b3097a0eb760c2e89fa3">
+        <source>Changes saved.</source>
+        <target>Changes saved.</target>
+      </trans-unit>
+      <trans-unit id="84e1a085a41c88e70ee70fd579aca07f">
+        <source>Check the title, offer text, selector and privacy policy URL.</source>
+        <target>Check the title, offer text, selector and privacy policy URL.</target>
+      </trans-unit>
+      <trans-unit id="a39c18dfb76fbd3f7d2050c3720c3e27">
+        <source>Collects requests for a better price and tracks copying of product names.</source>
+        <target>Collects requests for a better price and tracks copying of product names.</target>
+      </trans-unit>
+      <trans-unit id="d3a3b23b24e66ad4898baf5b3ed050a1">
+        <source>Competitor offer</source>
+        <target>Competitor offer</target>
+      </trans-unit>
+      <trans-unit id="a557ed6acd0d4c90fa7856d1547f42ce">
+        <source>Competitor stores</source>
+        <target>Competitor stores</target>
+      </trans-unit>
+      <trans-unit id="f793fa3ce688ac7366481f7bb036ab6e">
+        <source>Copy events</source>
+        <target>Copy events</target>
+      </trans-unit>
+      <trans-unit id="386c339d37e737a436499d423a77df0c">
+        <source>Currency</source>
+        <target>Currency</target>
+      </trans-unit>
+      <trans-unit id="ce26601dac0dea138b7295f02b7620a7">
+        <source>Customer</source>
+        <target>Customer</target>
+      </trans-unit>
+      <trans-unit id="e1d94eaae35f33b6d5a1ff1711666127">
+        <source>Date and product</source>
+        <target>Date and product</target>
+      </trans-unit>
+      <trans-unit id="b9f5c797ebbf55adccdd8539a65a0241">
+        <source>Disabled</source>
+        <target>Disabled</target>
+      </trans-unit>
+      <trans-unit id="eae639a70006feff484a39363c977e24">
+        <source>Domain</source>
+        <target>Domain</target>
+      </trans-unit>
+      <trans-unit id="7dce122004969d56ae2e0245cb754d35">
+        <source>Edit</source>
+        <target>Edit</target>
+      </trans-unit>
+      <trans-unit id="a2ee1f1c903339274576487b2f0bdc85">
+        <source>Edit store</source>
+        <target>Edit store</target>
+      </trans-unit>
+      <trans-unit id="123710059f67d8e4c2deeb2b5574fbb3">
+        <source>Email status</source>
+        <target>Email status</target>
+      </trans-unit>
+      <trans-unit id="9064c9b861f16b3b7c54643f21360718">
+        <source>Enter a valid recipient email address for the selected delivery method.</source>
+        <target>Enter a valid recipient email address for the selected delivery method.</target>
+      </trans-unit>
+      <trans-unit id="1e37d23002d5d9570ecc94f9fa414517">
+        <source>Enter the domain without protocol or path. The domain example.com also accepts links from www.example.com.</source>
+        <target>Enter the domain without protocol or path. The domain example.com also accepts links from www.example.com.</target>
+      </trans-unit>
+      <trans-unit id="bcd127814ad753f3a1a7f669c4eb13e7">
+        <source>Enter the store name and domain. Select at least one category for an active store.</source>
+        <target>Enter the store name and domain. Select at least one category for an active store.</target>
+      </trans-unit>
+      <trans-unit id="f43846422146415ef8b7887dfc70fb48">
+        <source>Erase details</source>
+        <target>Erase details</target>
+      </trans-unit>
+      <trans-unit id="a7750c25783fa47654c534063bd61b1c">
+        <source>Erase the request details? The request will still count in statistics.</source>
+        <target>Erase the request details? The request will still count in statistics.</target>
+      </trans-unit>
+      <trans-unit id="5da618e8e4b89c66fe86e32cdafde142">
+        <source>From</source>
+        <target>From</target>
+      </trans-unit>
+      <trans-unit id="d3a0e8ed55266f1b4b5e2748d8341340">
+        <source>Hold Ctrl or Cmd to select multiple items. Include the subcategories where you want to offer this store.</source>
+        <target>Hold Ctrl or Cmd to select multiple items. Include the subcategories where you want to offer this store.</target>
+      </trans-unit>
+      <trans-unit id="98722a573d41b6942101e4a37878063e">
+        <source>If left empty, the module uses the H1 heading with the product name. For a custom theme, you can enter a selector such as .product__name.</source>
+        <target>If left empty, the module uses the H1 heading with the product name. For a custom theme, you can enter a selector such as .product__name.</target>
+      </trans-unit>
+      <trans-unit id="3f230453a238d3e2ee1f3d5cd8c194b3">
+        <source>In email-only mode, the module stores statistics without the customer email or note.</source>
+        <target>In email-only mode, the module stores statistics without the customer email or note.</target>
+      </trans-unit>
+      <trans-unit id="ba25e9ab650fce1cf46163dc8fd2c094">
+        <source>Inactive category</source>
+        <target>Inactive category</target>
+      </trans-unit>
+      <trans-unit id="4d1e1e41b2b5c19cb917038229b41080">
+        <source>Leave a field empty to use the standard translation for that language.</source>
+        <target>Leave a field empty to use the standard translation for that language.</target>
+      </trans-unit>
+      <trans-unit id="374bea6cf8bd1e8fd64570b629cc6562">
+        <source>Next page</source>
+        <target>Next page</target>
+      </trans-unit>
+      <trans-unit id="5b531689659606d1ad7d288cf7ca732c">
+        <source>No data for this period.</source>
+        <target>No data for this period.</target>
+      </trans-unit>
+      <trans-unit id="15590e9744df35e5b8b11c86573747ff">
+        <source>No saved requests yet.</source>
+        <target>No saved requests yet.</target>
+      </trans-unit>
+      <trans-unit id="1c60d824edb285957460f14afa9844d7">
+        <source>Number of categories</source>
+        <target>Number of categories</target>
+      </trans-unit>
+      <trans-unit id="c8edba649b2c45528b4ab1759afa72a5">
+        <source>Offer text</source>
+        <target>Offer text</target>
+      </trans-unit>
+      <trans-unit id="6045aaeceab68880a54bea85d26c9446">
+        <source>Offer title</source>
+        <target>Offer title</target>
+      </trans-unit>
+      <trans-unit id="fc2826ffdc9cf4d10ea50bb95f6b9d5d">
+        <source>Open offer</source>
+        <target>Open offer</target>
+      </trans-unit>
+      <trans-unit id="16ded2dc32322d80ce2362a47f4d7ef4">
+        <source>Previous page</source>
+        <target>Previous page</target>
+      </trans-unit>
+      <trans-unit id="30380af1815394e13a04d15eb2affcba">
+        <source>Price comparisons use the default variant when a product has variants. Product totals include older requests. Category, competitor and price comparisons are available for newly recorded data.</source>
+        <target>Price comparisons use the default variant when a product has variants. Product totals include older requests. Category, competitor and price comparisons are available for newly recorded data.</target>
+      </trans-unit>
+      <trans-unit id="85302fe5aee50fba3ecff14509f7824f">
+        <source>Price offer on copy</source>
+        <target>Price offer on copy</target>
+      </trans-unit>
+      <trans-unit id="4ae847d75c3d003597d0b51267c2fba1">
+        <source>Price offer settings</source>
+        <target>Price offer settings</target>
+      </trans-unit>
+      <trans-unit id="bf8241c6b854994ade77375af907ee53">
+        <source>Prices compared</source>
+        <target>Prices compared</target>
+      </trans-unit>
+      <trans-unit id="7450e06f68671b1d4e3502910066a9c1">
+        <source>Privacy policy URL (optional)</source>
+        <target>Privacy policy URL (optional)</target>
+      </trans-unit>
+      <trans-unit id="643562a9ae7099c8aabfdc93478db117">
+        <source>Processing</source>
+        <target>Processing</target>
+      </trans-unit>
+      <trans-unit id="deb10517653c255364175796ace3553f">
+        <source>Product</source>
+        <target>Product</target>
+      </trans-unit>
+      <trans-unit id="408b5bf3030e4b0e383628f5e4d87b31">
+        <source>Product categories</source>
+        <target>Product categories</target>
+      </trans-unit>
+      <trans-unit id="1d2c40a794188f724871fe5ffbf087a4">
+        <source>Product name CSS selector (optional)</source>
+        <target>Product name CSS selector (optional)</target>
+      </trans-unit>
+      <trans-unit id="094fbac209fb6a573fef67a0f2ff72aa">
+        <source>Recipient email</source>
+        <target>Recipient email</target>
+      </trans-unit>
+      <trans-unit id="a6bdddecb6e9436e99f23bd3f9573368">
+        <source>Request details could not be erased.</source>
+        <target>Request details could not be erased.</target>
+      </trans-unit>
+      <trans-unit id="2152ce94bf5b84d59cd89bb33a11bc09">
+        <source>Request handling</source>
+        <target>Request handling</target>
+      </trans-unit>
+      <trans-unit id="06fbfaae5b764e12f89c9dd720d160ba">
+        <source>Requests by category</source>
+        <target>Requests by category</target>
+      </trans-unit>
+      <trans-unit id="dc66e10d37dc805d7b58a8429e43dae1">
+        <source>Requests by competitor</source>
+        <target>Requests by competitor</target>
+      </trans-unit>
+      <trans-unit id="2be9ea8ce4621bd4b2d62aa4f887aacd">
+        <source>Requests by product</source>
+        <target>Requests by product</target>
+      </trans-unit>
+      <trans-unit id="b94aeb8ae0b82f5f63204a55a3f704d9">
+        <source>Requests count toward the product’s primary category at the time of submission. The category and competitor lists show the top 25 entries.</source>
+        <target>Requests count toward the product’s primary category at the time of submission. The category and competitor lists show the top 25 entries.</target>
+      </trans-unit>
+      <trans-unit id="df896a3ba790d3d47ed5154718456884">
+        <source>Save and send by email</source>
+        <target>Save and send by email</target>
+      </trans-unit>
+      <trans-unit id="af5db63d0c621eccccd6325a5d961902">
+        <source>Save in the back office</source>
+        <target>Save in the back office</target>
+      </trans-unit>
+      <trans-unit id="d4dccb8ca2dac4e53c01bd9954755332">
+        <source>Save settings</source>
+        <target>Save settings</target>
+      </trans-unit>
+      <trans-unit id="b4e856f54c50e47819883a5b12b5e754">
+        <source>Save store</source>
+        <target>Save store</target>
+      </trans-unit>
+      <trans-unit id="2f5119e1f7d477d357c79023dcdbd1d8">
+        <source>Saved only</source>
+        <target>Saved only</target>
+      </trans-unit>
+      <trans-unit id="97b5ff6df906505f0ff549cf3795c610">
+        <source>Saved requests</source>
+        <target>Saved requests</target>
+      </trans-unit>
+      <trans-unit id="6e52aa2948f464f7b7f9b64402ff0074">
+        <source>Select a specific shop in the multistore switcher.</source>
+        <target>Select a specific shop in the multistore switcher.</target>
+      </trans-unit>
+      <trans-unit id="7a2b1374b584a792d9a60f2615267d71">
+        <source>Send by email</source>
+        <target>Send by email</target>
+      </trans-unit>
+      <trans-unit id="f655bcdcb6f33b8b57ba5e054a8bd9e0">
+        <source>Sending failed</source>
+        <target>Sending failed</target>
+      </trans-unit>
+      <trans-unit id="7f8c0283f16925caed8e632086b81b9c">
+        <source>Sent</source>
+        <target>Sent</target>
+      </trans-unit>
+      <trans-unit id="2879900c95d41a47bcb8d1274b33bd23">
+        <source>Settings could not be saved.</source>
+        <target>Settings could not be saved.</target>
+      </trans-unit>
+      <trans-unit id="c36455b1aae57141a59c9c5b32713b44">
+        <source>Show period</source>
+        <target>Show period</target>
+      </trans-unit>
+      <trans-unit id="c33e404a441c6ba9648f88af3c68a1ca">
+        <source>Statistics</source>
+        <target>Statistics</target>
+      </trans-unit>
+      <trans-unit id="ec53a8c4f07baed5d8825072c89799be">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="fdb0c388de01d545017cdf9ccf00eb72">
+        <source>Store</source>
+        <target>Store</target>
+      </trans-unit>
+      <trans-unit id="af760de9f6200d71d88ffb2cc5eef460">
+        <source>Store domain</source>
+        <target>Store domain</target>
+      </trans-unit>
+      <trans-unit id="e72dca5d5a8a4706a206f3225324bf44">
+        <source>Store name</source>
+        <target>Store name</target>
+      </trans-unit>
+      <trans-unit id="9863c10e3451ca70b2275847c87cab0d">
+        <source>The difference is our unit price including tax at submission minus the price entered by the customer. A positive value means the competitor was cheaper.</source>
+        <target>The difference is our unit price including tax at submission minus the price entered by the customer. A positive value means the competitor was cheaper.</target>
+      </trans-unit>
+      <trans-unit id="4fe719377b9300830e1910c588f61c69">
+        <source>The form has expired. Refresh the page.</source>
+        <target>The form has expired. Refresh the page.</target>
+      </trans-unit>
+      <trans-unit id="e2d998b3c6f1d5b9cf2482b77345830f">
+        <source>The module could not be fully uninstalled. Check the database logs and try again.</source>
+        <target>The module could not be fully uninstalled. Check the database logs and try again.</target>
+      </trans-unit>
+      <trans-unit id="8b021f13b602ec8fe9771427265f3fe4">
+        <source>The store could not be saved.</source>
+        <target>The store could not be saved.</target>
+      </trans-unit>
+      <trans-unit id="e12167aa0a7698e6ebc92b4ce3909b53">
+        <source>To</source>
+        <target>To</target>
+      </trans-unit>
+      <trans-unit id="502da7359618f84ccb64e4caa014209e">
+        <source>Track product name copying</source>
+        <target>Track product name copying</target>
+      </trans-unit>
+      <trans-unit id="e74d45855c308772698ddec3ace1c4ca">
+        <source>Uninstalling deletes settings, competitors, statistics and saved requests. To keep the data, disable the module.</source>
+        <target>Uninstalling deletes settings, competitors, statistics and saved requests. To keep the data, disable the module.</target>
+      </trans-unit>
+      <trans-unit id="9258e257348c7e4f8c948d5ca16a35d5">
+        <source>Unknown action.</source>
+        <target>Unknown action.</target>
+      </trans-unit>
+      <trans-unit id="eccf90cb42cf43a9ac7f30d087a5f9b2">
+        <source>We estimate browsers from the shop cookie. Switching browsers or clearing cookies can increase the count. Requests include forms submitted without JavaScript.</source>
+        <target>We estimate browsers from the shop cookie. Switching browsers or clearing cookies can increase the count. Requests include forms submitted without JavaScript.</target>
+      </trans-unit>
+      <trans-unit id="5a69d1cb0ef4096b272b3b441555d737">
+        <source>You do not have permission to configure this module.</source>
+        <target>You do not have permission to configure this module.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

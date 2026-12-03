@@ -1,0 +1,10 @@
+Žádost o lepší cenu
+
+Produkt: {txt_product_name}
+Odkaz na produkt: {txt_product_url}
+E-shop: {txt_competitor_name}
+Odkaz na nabídku: {txt_offer_url}
+Cena: {txt_offer_price} {txt_currency}
+E-mail zákazníka: {txt_email}
+
+Poznámka: {txt_note}

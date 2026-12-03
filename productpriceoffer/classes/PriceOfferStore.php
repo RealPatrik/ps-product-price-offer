@@ -7,6 +7,13 @@ if (!defined('_PS_VERSION_')) {
 final class ProductPriceOfferStore
 {
     public const COPY_WINDOW_SECONDS = 60;
+    private const REPORT_COLUMNS = [
+        'report_category' => 'INT UNSIGNED NULL',
+        'report_competitor' => 'INT UNSIGNED NULL',
+        'report_currency' => 'CHAR(3) CHARACTER SET ascii NULL',
+        'our_price' => 'DECIMAL(20,2) NULL',
+        'compared_price' => 'DECIMAL(12,2) NULL',
+    ];
 
     private Db $db;
 
@@ -60,7 +67,7 @@ final class ProductPriceOfferStore
                 offer_url TEXT NULL,
                 offer_price DECIMAL(12,2) NULL,
                 currency CHAR(3) CHARACTER SET ascii NULL,
-                note VARCHAR(1000) NULL,
+                note VARCHAR(1000) NULL, " . implode(', ', self::reportColumnDefinitions()) . ",
                 PRIMARY KEY (id_request), UNIQUE KEY (id_shop, nonce),
                 KEY (id_shop, accepted, created_at, id_product), KEY (id_shop, id_request)",
             'limit' => "
@@ -78,6 +85,29 @@ final class ProductPriceOfferStore
         }
 
         return true;
+    }
+
+    private static function reportColumnDefinitions(): array
+    {
+        $columns = [];
+        foreach (self::REPORT_COLUMNS as $name => $definition) {
+            $columns[$name] = '`' . $name . '` ' . $definition;
+        }
+
+        return $columns;
+    }
+
+    public static function upgradeReporting(): bool
+    {
+        $db = Db::getInstance();
+        $table = self::table('request');
+        $existing = $db->executeS('SHOW COLUMNS FROM ' . $table, true, false);
+        if (!$existing) {
+            return false;
+        }
+        $missing = array_diff_key(self::reportColumnDefinitions(), array_flip(array_column($existing, 'Field')));
+
+        return !$missing || $db->execute('ALTER TABLE ' . $table . ' ADD COLUMN ' . implode(', ADD COLUMN ', $missing));
     }
 
     public static function uninstall(): bool
@@ -195,25 +225,25 @@ final class ProductPriceOfferStore
             . ' WHERE id_shop = ' . $this->shopId . ' AND nonce = ' . self::literal($nonce), false) ?: null;
     }
 
-    public function createRequest(int $productId, string $nonce, bool $store, bool $mail, array $details): bool
+    public function createRequest(int $productId, string $nonce, bool $store, bool $mail, array $details, array $metrics): bool
     {
         $values = ['id_shop' => $this->shopId, 'id_product' => $productId, 'nonce' => pSQL($nonce),
             'created_at' => date('Y-m-d H:i:s'), 'accepted' => (int) $store,
-            'mail_status' => $mail ? 'sending' : 'off'];
+            'mail_status' => $mail ? 'sending' : 'off'] + $metrics;
         if ($store) {
             foreach ($details as $key => $value) {
                 $values[$key] = pSQL($value, true);
             }
         }
 
-        return $this->db->insert('ppo_request', $values, false, false, Db::INSERT_IGNORE)
+        return $this->db->insert('ppo_request', $values, true, false, Db::INSERT_IGNORE)
             && $this->db->Affected_Rows() === 1;
     }
 
-    public function retryMail(int $id): bool
+    public function retryMail(int $id, array $metrics): bool
     {
-        return $this->db->update('ppo_request', ['mail_status' => 'sending'], 'id_shop = ' . $this->shopId
-            . ' AND id_request = ' . $id . " AND accepted = 0 AND mail_status = 'failed'")
+        return $this->db->update('ppo_request', ['mail_status' => 'sending'] + $metrics, 'id_shop = ' . $this->shopId
+            . ' AND id_request = ' . $id . " AND accepted = 0 AND mail_status = 'failed'", 0, true)
             && $this->db->Affected_Rows() === 1;
     }
 
@@ -261,8 +291,41 @@ final class ProductPriceOfferStore
             SUM(s.browsers) AS browsers, SUM(s.requests) AS requests FROM ' . $combined . '
             LEFT JOIN `' . _DB_PREFIX_ . 'product_lang` pl ON pl.id_product = s.id_product AND pl.id_shop = '
             . $this->shopId . ' AND pl.id_lang = ' . $languageId . ' GROUP BY s.id_product
-            ORDER BY copies DESC, requests DESC, s.id_product LIMIT ' . ($page - 1) * $size . ', ' . ($size + 1));
+            ORDER BY requests DESC, copies DESC, s.id_product LIMIT ' . ($page - 1) * $size . ', ' . ($size + 1));
 
         return [$totals ?: [], $products ?: []];
+    }
+
+    public function requestInsights(string $from, string $to, int $languageId, array $productIds): array
+    {
+        $requests = self::table('request') . ' r';
+        $scope = 'r.id_shop = ' . $this->shopId . ' AND r.accepted = 1 AND r.created_at >= ' . self::literal($from . ' 00:00:00')
+            . ' AND r.created_at <= ' . self::literal($to . ' 23:59:59');
+        $comparison = 'r.report_currency AS currency, COUNT(*) AS comparisons,
+            ROUND(AVG(r.our_price - r.compared_price), 2) AS average_difference';
+        $priced = $scope . ' AND r.our_price IS NOT NULL AND r.compared_price IS NOT NULL AND r.report_currency IS NOT NULL';
+        $byProduct = [];
+        if ($productIds) {
+            $rows = $this->db->executeS('SELECT r.id_product, ' . $comparison . ' FROM ' . $requests . ' WHERE ' . $priced
+                . ' AND r.id_product IN (' . implode(', ', array_map('intval', $productIds)) . ')
+                GROUP BY r.id_product, r.report_currency ORDER BY r.report_currency') ?: [];
+            foreach ($rows as $row) {
+                $byProduct[$row['id_product']][] = $row;
+            }
+        }
+
+        return [
+            'by_product' => $byProduct,
+            'prices' => $this->db->executeS('SELECT ' . $comparison . ' FROM ' . $requests . ' WHERE ' . $priced
+                . ' GROUP BY r.report_currency ORDER BY r.report_currency') ?: [],
+            'categories' => $this->db->executeS('SELECT r.report_category AS id, MAX(cl.name) AS name, COUNT(*) AS requests
+                FROM ' . $requests . ' LEFT JOIN `' . _DB_PREFIX_ . 'category_lang` cl
+                ON cl.id_category = r.report_category AND cl.id_shop = r.id_shop AND cl.id_lang = ' . $languageId . '
+                WHERE ' . $scope . ' AND r.report_category > 0 GROUP BY r.report_category ORDER BY requests DESC, id LIMIT 25') ?: [],
+            'competitors' => $this->db->executeS('SELECT r.report_competitor AS id, MAX(c.name) AS name, COUNT(*) AS requests
+                FROM ' . $requests . ' LEFT JOIN ' . self::table('competitor') . ' c
+                ON c.id_competitor = r.report_competitor AND c.id_shop = r.id_shop
+                WHERE ' . $scope . ' AND r.report_competitor > 0 GROUP BY r.report_competitor ORDER BY requests DESC, id LIMIT 25') ?: [],
+        ];
     }
 }

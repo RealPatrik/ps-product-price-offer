@@ -2,9 +2,9 @@
 
 {block name='page_title'}
   {if !$ppo_available}
-    Cenová ponuka je nedostupná
+    {l s='Price offer unavailable' d='Modules.Productpriceoffer.Shop'}
   {elseif $ppo_received}
-    Žiadosť sme prijali
+    {l s='We received your request' d='Modules.Productpriceoffer.Shop'}
   {else}
     {$ppo_offer.settings.title|escape:'html':'UTF-8'}
   {/if}
@@ -13,12 +13,12 @@
 {block name='page_content'}
   <div class="ppo-page">
     {if !$ppo_available}
-      <p>Pre tento produkt teraz žiadosť o lepšiu cenu nie je dostupná.</p>
+      <p>{l s='You cannot request a better price for this product at the moment.' d='Modules.Productpriceoffer.Shop'}</p>
     {else}
       <p><a href="{$ppo_offer.url|escape:'html':'UTF-8'}">{$ppo_offer.name|escape:'html':'UTF-8'}</a></p>
       {if $ppo_received}
-        <p>Ďakujeme. Ponuku preveríme a ozveme sa vám na uvedený e-mail.</p>
-        <a class="btn btn-primary" href="{$ppo_offer.url|escape:'html':'UTF-8'}">Späť na produkt</a>
+        <p>{l s='Thank you. We will check the offer and reply to the email address you provided.' d='Modules.Productpriceoffer.Shop'}</p>
+        <a class="btn btn-primary" href="{$ppo_offer.url|escape:'html':'UTF-8'}">{l s='Back to the product' d='Modules.Productpriceoffer.Shop'}</a>
       {else}
         {if $ppo_errors}
           <div class="alert alert-danger" role="alert">

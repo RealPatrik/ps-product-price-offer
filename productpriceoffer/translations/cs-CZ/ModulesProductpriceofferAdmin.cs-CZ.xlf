@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en-US" target-language="cs-CZ" datatype="plaintext" original="modules/productpriceoffer">
+    <body>
+      <trans-unit id="a95e559eebcc0f924eb4a0b38df000d1">
+        <source>Accepted requests</source>
+        <target>Přijaté žádosti</target>
+      </trans-unit>
+      <trans-unit id="4d3d769b812b6faa6b76e1a8abaece2d">
+        <source>Active</source>
+        <target>Aktivní</target>
+      </trans-unit>
+      <trans-unit id="983bf13eabf7905b8535f7c055510bff">
+        <source>Active store</source>
+        <target>Aktivní e-shop</target>
+      </trans-unit>
+      <trans-unit id="a305d83effe73fa7824aee624ae3cc99">
+        <source>Add another store</source>
+        <target>Přidat další e-shop</target>
+      </trans-unit>
+      <trans-unit id="070cc1132f506dc257d39eb834cc4938">
+        <source>Add store</source>
+        <target>Přidat e-shop</target>
+      </trans-unit>
+      <trans-unit id="5aa7c1ccaadc6c17386ff188613ff9ae">
+        <source>Add your first store and select its categories. The offer appears on products with at least one matching store.</source>
+        <target>Přidejte první e-shop a vyberte jeho kategorie. Nabídka se zobrazí u produktů s alespoň jedním odpovídajícím e-shopem.</target>
+      </trans-unit>
+      <trans-unit id="31f1863600b28c62b73eeeb1293ca22e">
+        <source>Average price difference</source>
+        <target>Průměrný rozdíl cen</target>
+      </trans-unit>
+      <trans-unit id="a03f178b700345f2d9b9944a0888f8b9">
+        <source>Browsers with copy events</source>
+        <target>Prohlížeče s kopírováním</target>
+      </trans-unit>
+      <trans-unit id="3adbdb3ac060038aa0e6e6c138ef9873">
+        <source>Category</source>
+        <target>Kategorie</target>
+      </trans-unit>
+      <trans-unit id="3c158cce6f10b3097a0eb760c2e89fa3">
+        <source>Changes saved.</source>
+        <target>Změny byly uloženy.</target>
+      </trans-unit>
+      <trans-unit id="84e1a085a41c88e70ee70fd579aca07f">
+        <source>Check the title, offer text, selector and privacy policy URL.</source>
+        <target>Zkontrolujte nadpis, text nabídky, selektor a adresu zásad ochrany údajů.</target>
+      </trans-unit>
+      <trans-unit id="a39c18dfb76fbd3f7d2050c3720c3e27">
+        <source>Collects requests for a better price and tracks copying of product names.</source>
+        <target>Shromažďuje žádosti o lepší cenu a sleduje kopírování názvů produktů.</target>
+      </trans-unit>
+      <trans-unit id="d3a3b23b24e66ad4898baf5b3ed050a1">
+        <source>Competitor offer</source>
+        <target>Konkurenční nabídka</target>
+      </trans-unit>
+      <trans-unit id="a557ed6acd0d4c90fa7856d1547f42ce">
+        <source>Competitor stores</source>
+        <target>Konkurenční e-shopy</target>
+      </trans-unit>
+      <trans-unit id="f793fa3ce688ac7366481f7bb036ab6e">
+        <source>Copy events</source>
+        <target>Kopírování</target>
+      </trans-unit>
+      <trans-unit id="386c339d37e737a436499d423a77df0c">
+        <source>Currency</source>
+        <target>Měna</target>
+      </trans-unit>
+      <trans-unit id="ce26601dac0dea138b7295f02b7620a7">
+        <source>Customer</source>
+        <target>Zákazník</target>
+      </trans-unit>
+      <trans-unit id="e1d94eaae35f33b6d5a1ff1711666127">
+        <source>Date and product</source>
+        <target>Datum a produkt</target>
+      </trans-unit>
+      <trans-unit id="b9f5c797ebbf55adccdd8539a65a0241">
+        <source>Disabled</source>
+        <target>Vypnutý</target>
+      </trans-unit>
+      <trans-unit id="eae639a70006feff484a39363c977e24">
+        <source>Domain</source>
+        <target>Doména</target>
+      </trans-unit>
+      <trans-unit id="7dce122004969d56ae2e0245cb754d35">
+        <source>Edit</source>
+        <target>Upravit</target>
+      </trans-unit>
+      <trans-unit id="a2ee1f1c903339274576487b2f0bdc85">
+        <source>Edit store</source>
+        <target>Upravit e-shop</target>
+      </trans-unit>
+      <trans-unit id="123710059f67d8e4c2deeb2b5574fbb3">
+        <source>Email status</source>
+        <target>Stav e-mailu</target>
+      </trans-unit>
+      <trans-unit id="9064c9b861f16b3b7c54643f21360718">
+        <source>Enter a valid recipient email address for the selected delivery method.</source>
+        <target>Pro zvolený způsob doručování zadejte platnou e-mailovou adresu příjemce.</target>
+      </trans-unit>
+      <trans-unit id="1e37d23002d5d9570ecc94f9fa414517">
+        <source>Enter the domain without protocol or path. The domain example.com also accepts links from www.example.com.</source>
+        <target>Zadejte doménu bez protokolu a cesty. Pro doménu example.com lze použít i odkaz z www.example.com.</target>
+      </trans-unit>
+      <trans-unit id="bcd127814ad753f3a1a7f669c4eb13e7">
+        <source>Enter the store name and domain. Select at least one category for an active store.</source>
+        <target>Zadejte název a doménu e-shopu. Aktivnímu e-shopu přiřaďte alespoň jednu kategorii.</target>
+      </trans-unit>
+      <trans-unit id="f43846422146415ef8b7887dfc70fb48">
+        <source>Erase details</source>
+        <target>Smazat údaje</target>
+      </trans-unit>
+      <trans-unit id="a7750c25783fa47654c534063bd61b1c">
+        <source>Erase the request details? The request will still count in statistics.</source>
+        <target>Smazat údaje žádosti? Žádost se bude dále započítávat do statistik.</target>
+      </trans-unit>
+      <trans-unit id="5da618e8e4b89c66fe86e32cdafde142">
+        <source>From</source>
+        <target>Od</target>
+      </trans-unit>
+      <trans-unit id="d3a0e8ed55266f1b4b5e2748d8341340">
+        <source>Hold Ctrl or Cmd to select multiple items. Include the subcategories where you want to offer this store.</source>
+        <target>Při výběru více položek držte Ctrl nebo Cmd. Vyberte i podkategorie, ve kterých chcete e-shop nabízet.</target>
+      </trans-unit>
+      <trans-unit id="98722a573d41b6942101e4a37878063e">
+        <source>If left empty, the module uses the H1 heading with the product name. For a custom theme, you can enter a selector such as .product__name.</source>
+        <target>Pokud je pole prázdné, modul použije nadpis H1 s názvem produktu. U vlastní šablony můžete zadat například .product__name.</target>
+      </trans-unit>
+      <trans-unit id="3f230453a238d3e2ee1f3d5cd8c194b3">
+        <source>In email-only mode, the module stores statistics without the customer email or note.</source>
+        <target>V režimu pouze e-mail modul uchovává statistiky bez e-mailu a poznámky zákazníka.</target>
+      </trans-unit>
+      <trans-unit id="ba25e9ab650fce1cf46163dc8fd2c094">
+        <source>Inactive category</source>
+        <target>Neaktivní kategorie</target>
+      </trans-unit>
+      <trans-unit id="4d1e1e41b2b5c19cb917038229b41080">
+        <source>Leave a field empty to use the standard translation for that language.</source>
+        <target>Ponechte pole prázdné, pokud chcete použít výchozí překlad v daném jazyce.</target>
+      </trans-unit>
+      <trans-unit id="374bea6cf8bd1e8fd64570b629cc6562">
+        <source>Next page</source>
+        <target>Další stránka</target>
+      </trans-unit>
+      <trans-unit id="5b531689659606d1ad7d288cf7ca732c">
+        <source>No data for this period.</source>
+        <target>Ve zvoleném období tu zatím nejsou žádná data.</target>
+      </trans-unit>
+      <trans-unit id="15590e9744df35e5b8b11c86573747ff">
+        <source>No saved requests yet.</source>
+        <target>Zatím zde nejsou žádné uložené žádosti.</target>
+      </trans-unit>
+      <trans-unit id="1c60d824edb285957460f14afa9844d7">
+        <source>Number of categories</source>
+        <target>Počet kategorií</target>
+      </trans-unit>
+      <trans-unit id="c8edba649b2c45528b4ab1759afa72a5">
+        <source>Offer text</source>
+        <target>Text nabídky</target>
+      </trans-unit>
+      <trans-unit id="6045aaeceab68880a54bea85d26c9446">
+        <source>Offer title</source>
+        <target>Nadpis nabídky</target>
+      </trans-unit>
+      <trans-unit id="fc2826ffdc9cf4d10ea50bb95f6b9d5d">
+        <source>Open offer</source>
+        <target>Otevřít nabídku</target>
+      </trans-unit>
+      <trans-unit id="16ded2dc32322d80ce2362a47f4d7ef4">
+        <source>Previous page</source>
+        <target>Předchozí stránka</target>
+      </trans-unit>
+      <trans-unit id="30380af1815394e13a04d15eb2affcba">
+        <source>Price comparisons use the default variant when a product has variants. Product totals include older requests. Category, competitor and price comparisons are available for newly recorded data.</source>
+        <target>U produktů s variantami se porovnává výchozí varianta. Součty podle produktu zahrnují i starší žádosti. Přehledy kategorií, konkurentů a cenových rozdílů vycházejí z nových údajů.</target>
+      </trans-unit>
+      <trans-unit id="85302fe5aee50fba3ecff14509f7824f">
+        <source>Price offer on copy</source>
+        <target>Cenová nabídka při kopírování</target>
+      </trans-unit>
+      <trans-unit id="4ae847d75c3d003597d0b51267c2fba1">
+        <source>Price offer settings</source>
+        <target>Nastavení cenové nabídky</target>
+      </trans-unit>
+      <trans-unit id="bf8241c6b854994ade77375af907ee53">
+        <source>Prices compared</source>
+        <target>Porovnané ceny</target>
+      </trans-unit>
+      <trans-unit id="7450e06f68671b1d4e3502910066a9c1">
+        <source>Privacy policy URL (optional)</source>
+        <target>Odkaz na zásady ochrany osobních údajů (nepovinný)</target>
+      </trans-unit>
+      <trans-unit id="643562a9ae7099c8aabfdc93478db117">
+        <source>Processing</source>
+        <target>Zpracovává se</target>
+      </trans-unit>
+      <trans-unit id="deb10517653c255364175796ace3553f">
+        <source>Product</source>
+        <target>Produkt</target>
+      </trans-unit>
+      <trans-unit id="408b5bf3030e4b0e383628f5e4d87b31">
+        <source>Product categories</source>
+        <target>Kategorie produktů</target>
+      </trans-unit>
+      <trans-unit id="1d2c40a794188f724871fe5ffbf087a4">
+        <source>Product name CSS selector (optional)</source>
+        <target>CSS selektor názvu produktu (nepovinný)</target>
+      </trans-unit>
+      <trans-unit id="094fbac209fb6a573fef67a0f2ff72aa">
+        <source>Recipient email</source>
+        <target>E-mail příjemce</target>
+      </trans-unit>
+      <trans-unit id="a6bdddecb6e9436e99f23bd3f9573368">
+        <source>Request details could not be erased.</source>
+        <target>Údaje žádosti se nepodařilo smazat.</target>
+      </trans-unit>
+      <trans-unit id="2152ce94bf5b84d59cd89bb33a11bc09">
+        <source>Request handling</source>
+        <target>Zpracování žádostí</target>
+      </trans-unit>
+      <trans-unit id="06fbfaae5b764e12f89c9dd720d160ba">
+        <source>Requests by category</source>
+        <target>Žádosti podle kategorie</target>
+      </trans-unit>
+      <trans-unit id="dc66e10d37dc805d7b58a8429e43dae1">
+        <source>Requests by competitor</source>
+        <target>Žádosti podle konkurenta</target>
+      </trans-unit>
+      <trans-unit id="2be9ea8ce4621bd4b2d62aa4f887aacd">
+        <source>Requests by product</source>
+        <target>Žádosti podle produktu</target>
+      </trans-unit>
+      <trans-unit id="b94aeb8ae0b82f5f63204a55a3f704d9">
+        <source>Requests count toward the product’s primary category at the time of submission. The category and competitor lists show the top 25 entries.</source>
+        <target>Žádost se započítá do hlavní kategorie produktu v době odeslání. Přehledy kategorií a konkurentů zobrazují nejvýše 25 položek.</target>
+      </trans-unit>
+      <trans-unit id="df896a3ba790d3d47ed5154718456884">
+        <source>Save and send by email</source>
+        <target>Ukládat a posílat e-mailem</target>
+      </trans-unit>
+      <trans-unit id="af5db63d0c621eccccd6325a5d961902">
+        <source>Save in the back office</source>
+        <target>Ukládat do administrace</target>
+      </trans-unit>
+      <trans-unit id="d4dccb8ca2dac4e53c01bd9954755332">
+        <source>Save settings</source>
+        <target>Uložit nastavení</target>
+      </trans-unit>
+      <trans-unit id="b4e856f54c50e47819883a5b12b5e754">
+        <source>Save store</source>
+        <target>Uložit e-shop</target>
+      </trans-unit>
+      <trans-unit id="2f5119e1f7d477d357c79023dcdbd1d8">
+        <source>Saved only</source>
+        <target>Pouze uloženo</target>
+      </trans-unit>
+      <trans-unit id="97b5ff6df906505f0ff549cf3795c610">
+        <source>Saved requests</source>
+        <target>Uložené žádosti</target>
+      </trans-unit>
+      <trans-unit id="6e52aa2948f464f7b7f9b64402ff0074">
+        <source>Select a specific shop in the multistore switcher.</source>
+        <target>V přepínači multistore vyberte konkrétní obchod.</target>
+      </trans-unit>
+      <trans-unit id="7a2b1374b584a792d9a60f2615267d71">
+        <source>Send by email</source>
+        <target>Posílat e-mailem</target>
+      </trans-unit>
+      <trans-unit id="f655bcdcb6f33b8b57ba5e054a8bd9e0">
+        <source>Sending failed</source>
+        <target>Odeslání selhalo</target>
+      </trans-unit>
+      <trans-unit id="7f8c0283f16925caed8e632086b81b9c">
+        <source>Sent</source>
+        <target>Odesláno</target>
+      </trans-unit>
+      <trans-unit id="2879900c95d41a47bcb8d1274b33bd23">
+        <source>Settings could not be saved.</source>
+        <target>Nastavení se nepodařilo uložit.</target>
+      </trans-unit>
+      <trans-unit id="c36455b1aae57141a59c9c5b32713b44">
+        <source>Show period</source>
+        <target>Zobrazit období</target>
+      </trans-unit>
+      <trans-unit id="c33e404a441c6ba9648f88af3c68a1ca">
+        <source>Statistics</source>
+        <target>Statistiky</target>
+      </trans-unit>
+      <trans-unit id="ec53a8c4f07baed5d8825072c89799be">
+        <source>Status</source>
+        <target>Stav</target>
+      </trans-unit>
+      <trans-unit id="fdb0c388de01d545017cdf9ccf00eb72">
+        <source>Store</source>
+        <target>E-shop</target>
+      </trans-unit>
+      <trans-unit id="af760de9f6200d71d88ffb2cc5eef460">
+        <source>Store domain</source>
+        <target>Doména e-shopu</target>
+      </trans-unit>
+      <trans-unit id="e72dca5d5a8a4706a206f3225324bf44">
+        <source>Store name</source>
+        <target>Název e-shopu</target>
+      </trans-unit>
+      <trans-unit id="9863c10e3451ca70b2275847c87cab0d">
+        <source>The difference is our unit price including tax at submission minus the price entered by the customer. A positive value means the competitor was cheaper.</source>
+        <target>Rozdíl je naše jednotková cena s DPH v době odeslání minus cena zadaná zákazníkem. Kladná hodnota znamená, že konkurence byla levnější.</target>
+      </trans-unit>
+      <trans-unit id="4fe719377b9300830e1910c588f61c69">
+        <source>The form has expired. Refresh the page.</source>
+        <target>Platnost formuláře vypršela. Obnovte stránku.</target>
+      </trans-unit>
+      <trans-unit id="e2d998b3c6f1d5b9cf2482b77345830f">
+        <source>The module could not be fully uninstalled. Check the database logs and try again.</source>
+        <target>Odinstalování modulu se nedokončilo. Zkontrolujte databázové protokoly a zkuste to znovu.</target>
+      </trans-unit>
+      <trans-unit id="8b021f13b602ec8fe9771427265f3fe4">
+        <source>The store could not be saved.</source>
+        <target>E-shop se nepodařilo uložit.</target>
+      </trans-unit>
+      <trans-unit id="e12167aa0a7698e6ebc92b4ce3909b53">
+        <source>To</source>
+        <target>Do</target>
+      </trans-unit>
+      <trans-unit id="502da7359618f84ccb64e4caa014209e">
+        <source>Track product name copying</source>
+        <target>Měřit kopírování názvů produktů</target>
+      </trans-unit>
+      <trans-unit id="e74d45855c308772698ddec3ace1c4ca">
+        <source>Uninstalling deletes settings, competitors, statistics and saved requests. To keep the data, disable the module.</source>
+        <target>Odinstalování smaže nastavení, konkurenty, statistiky i uložené žádosti. Chcete-li data zachovat, modul deaktivujte.</target>
+      </trans-unit>
+      <trans-unit id="9258e257348c7e4f8c948d5ca16a35d5">
+        <source>Unknown action.</source>
+        <target>Neznámá akce.</target>
+      </trans-unit>
+      <trans-unit id="eccf90cb42cf43a9ac7f30d087a5f9b2">
+        <source>We estimate browsers from the shop cookie. Switching browsers or clearing cookies can increase the count. Requests include forms submitted without JavaScript.</source>
+        <target>Počet prohlížečů odhadujeme podle cookie obchodu. Použití jiného prohlížeče nebo smazání cookies může počet zvýšit. Žádosti zahrnují i formuláře odeslané bez JavaScriptu.</target>
+      </trans-unit>
+      <trans-unit id="5a69d1cb0ef4096b272b3b441555d737">
+        <source>You do not have permission to configure this module.</source>
+        <target>K nastavení modulu nemáte oprávnění.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

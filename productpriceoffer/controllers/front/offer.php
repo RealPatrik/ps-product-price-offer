@@ -62,7 +62,7 @@ class ProductPriceOfferOfferModuleFrontController extends ModuleFrontController
             return;
         }
         if ($input('ppo_action') !== 'submit' || !$nonce) {
-            $this->errors[] = 'Platnosť formulára vypršala. Skúste ho odoslať znova.';
+            $this->errors[] = $this->module->getTranslator()->trans('The form has expired. Please submit it again.', [], 'Modules.Productpriceoffer.Shop');
         } else {
             $this->ticket = $ticket;
         }
@@ -70,7 +70,7 @@ class ProductPriceOfferOfferModuleFrontController extends ModuleFrontController
         foreach (['competitor' => 12, 'url' => 2000, 'price' => 15, 'email' => 254, 'note' => 1000] as $name => $max) {
             $value = $input('ppo_' . $name);
             if (!mb_check_encoding($value, 'UTF-8') || mb_strlen($value) > $max) {
-                $this->errors[] = 'Jedno z polí obsahuje neplatný alebo príliš dlhý text.';
+                $this->errors[] = $this->module->getTranslator()->trans('One of the fields contains invalid text or is too long.', [], 'Modules.Productpriceoffer.Shop');
                 $value = mb_check_encoding($value, 'UTF-8') ? mb_substr($value, 0, $max) : '';
             }
             $this->values[$name] = $value;
@@ -79,7 +79,7 @@ class ProductPriceOfferOfferModuleFrontController extends ModuleFrontController
             return;
         }
         if ($input('ppo_website') !== '') {
-            $this->errors[] = 'Žiadosť sa nepodarilo odoslať. Otvorte formulár znova.';
+            $this->errors[] = $this->module->getTranslator()->trans('The request could not be sent. Please reopen the form.', [], 'Modules.Productpriceoffer.Shop');
 
             return;
         }
@@ -87,8 +87,8 @@ class ProductPriceOfferOfferModuleFrontController extends ModuleFrontController
         try {
             $this->handleRequest($nonce);
         } catch (Throwable $exception) {
-            PrestaShopLogger::addLog('ProductPriceOffer: žiadosť sa nepodarilo spracovať.', 3);
-            $this->errors[] = 'Žiadosť sa teraz nepodarilo spracovať. Skúste to znova o chvíľu.';
+            PrestaShopLogger::addLog('ProductPriceOffer: Could not process the offer request.', 3);
+            $this->errors[] = $this->module->getTranslator()->trans('We could not process your request right now. Please try again in a moment.', [], 'Modules.Productpriceoffer.Shop');
         }
     }
 
@@ -110,23 +110,26 @@ class ProductPriceOfferOfferModuleFrontController extends ModuleFrontController
         }
         $host = ProductPriceOffer::urlDomain($this->values['url']);
         if (!$competitor) {
-            $this->errors[] = 'Vyberte e-shop ponúkaný pri tomto produkte.';
+            $this->errors[] = $this->module->getTranslator()->trans('Select a store listed for this product.', [], 'Modules.Productpriceoffer.Shop');
         } elseif (!$host || ($host !== $competitor['domain'] && !str_ends_with($host, '.' . $competitor['domain']))) {
-            $this->errors[] = 'Zadajte úplný odkaz na produkt na doméne vybraného e-shopu.';
+            $this->errors[] = $this->module->getTranslator()->trans('Enter the full product link on the domain of the selected store.', [], 'Modules.Productpriceoffer.Shop');
         }
 
         $price = str_replace(',', '.', $this->values['price']);
+        if (ProductPriceOffer::posted('ppo_currency') !== $this->offer['currency']) {
+            $this->errors[] = $this->module->getTranslator()->trans('The shop currency changed. Check the price in the displayed currency and submit the form again.', [], 'Modules.Productpriceoffer.Shop');
+        }
         if (!preg_match('/\A[0-9]{1,10}(?:\.[0-9]{1,2})?\z/', $price) || (float) $price <= 0) {
-            $this->errors[] = 'Zadajte kladnú cenu s najviac dvoma desatinnými miestami.';
+            $this->errors[] = $this->module->getTranslator()->trans('Enter a positive price with no more than two decimal places.', [], 'Modules.Productpriceoffer.Shop');
         }
         if (!Validate::isEmail($this->values['email']) || preg_match('/[\r\n]/', $this->values['email'])) {
-            $this->errors[] = 'Zadajte platnú e-mailovú adresu.';
+            $this->errors[] = $this->module->getTranslator()->trans('Enter a valid email address.', [], 'Modules.Productpriceoffer.Shop');
         }
         if ($this->errors) {
             return;
         }
         if (!$repo->allowRequest((string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'))) {
-            $this->errors[] = 'Za poslednú hodinu prišlo príliš veľa žiadostí. Skúste to neskôr.';
+            $this->errors[] = $this->module->getTranslator()->trans('Too many requests were received in the past hour. Please try again later.', [], 'Modules.Productpriceoffer.Shop');
 
             return;
         }
@@ -143,34 +146,45 @@ class ProductPriceOfferOfferModuleFrontController extends ModuleFrontController
             'currency' => $this->offer['currency'],
             'note' => $this->values['note'],
         ];
+        $ourPrice = Product::getPriceStatic($this->offer['id'], true, null, 2, context: $this->context);
+        $metrics = [
+            'report_category' => $this->offer['category_id'],
+            'report_competitor' => (int) $competitor['id_competitor'],
+            'report_currency' => pSQL($this->offer['currency']),
+            'compared_price' => $price,
+            'our_price' => null,
+        ];
+        if (is_numeric($ourPrice) && is_finite((float) $ourPrice) && $ourPrice >= 0 && $ourPrice < 1e18) {
+            $metrics['our_price'] = number_format((float) $ourPrice, 2, '.', '');
+        }
 
         if ($existing) {
-            $canRetry = $mail && !$save && $existing['mail_status'] === 'failed' && $repo->retryMail((int) $existing['id_request']);
+            $canRetry = $mail && !$save && $existing['mail_status'] === 'failed' && $repo->retryMail((int) $existing['id_request'], $metrics);
             if (!$canRetry) {
                 if ($existing['mail_status'] === 'failed' && !$mail) {
                     $this->ticket = null;
                 }
-                $this->errors[] = 'Žiadosť sa práve spracúva alebo sa počas odosielania zmenili nastavenia. Skúste ju odoslať znova.';
+                $this->errors[] = $this->module->getTranslator()->trans('The request is being processed or the settings changed during submission. Please try submitting it again.', [], 'Modules.Productpriceoffer.Shop');
 
                 return;
             }
-        } elseif (!$repo->createRequest($this->offer['id'], $nonce, $save, $mail, $details)) {
+        } elseif (!$repo->createRequest($this->offer['id'], $nonce, $save, $mail, $details, $metrics)) {
             if (!empty($repo->request($nonce)['accepted'])) {
                 $this->redirectToReceipt($nonce);
 
                 return;
             }
-            $this->errors[] = 'Žiadosť sa ešte spracúva. Skúste to o chvíľu.';
+            $this->errors[] = $this->module->getTranslator()->trans('Your request is still being processed. Please try again in a moment.', [], 'Modules.Productpriceoffer.Shop');
 
             return;
         }
 
         $sent = $mail && $this->module->sendOfferMail($details, $settings['email'], $this->offer['url']);
         if ($mail && !$repo->finishMail($nonce, $sent)) {
-            PrestaShopLogger::addLog('ProductPriceOffer: nepodarilo sa uložiť stav e-mailu.', 3);
+            PrestaShopLogger::addLog('ProductPriceOffer: Could not save the offer email status.', 3);
         }
         if (!$save && !$sent) {
-            $this->errors[] = 'Žiadosť sa nepodarilo doručiť e-mailom. Skúste ju odoslať znova neskôr.';
+            $this->errors[] = $this->module->getTranslator()->trans('The request could not be delivered by email. Please try submitting it again later.', [], 'Modules.Productpriceoffer.Shop');
 
             return;
         }

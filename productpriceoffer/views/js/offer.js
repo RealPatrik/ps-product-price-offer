@@ -2,16 +2,32 @@
     'use strict';
 
     function clean(text) {
-        return text.replace(/\s+/g, ' ').trim();
+        return text.replace(/[\u200B\u00AD]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
     }
 
-    function getTitle(dialog) {
+    function selectedTitle(dialog) {
+        var selection = window.getSelection && window.getSelection();
+        if (!selection || selection.rangeCount !== 1 || selection.isCollapsed) {
+            return false;
+        }
+
+        var range = selection.getRangeAt(0);
+        var selectedText = clean(selection.toString());
+        if (!selectedText) {
+            return false;
+        }
+
+        function includesSelection(title) {
+            return range.intersectsNode(title) && (clean(title.textContent).indexOf(selectedText) !== -1
+                || (title.contains(range.startContainer) && title.contains(range.endContainer)));
+        }
+
         var selector = dialog.getAttribute('data-title-selector');
         if (selector) {
             try {
-                var selectedTitle = document.querySelector(selector);
-                if (selectedTitle) {
-                    return selectedTitle;
+                var candidates = Array.from(document.querySelectorAll(selector));
+                if (candidates.some(includesSelection)) {
+                    return true;
                 }
             } catch (error) {
                 // A stale or invalid theme selector falls back to the product heading.
@@ -19,21 +35,23 @@
         }
 
         var name = clean(dialog.getAttribute('data-product-name') || '');
-        var headings = document.querySelectorAll('h1');
-        for (var index = 0; index < headings.length; index += 1) {
-            if (clean(headings[index].textContent) === name) {
-                return headings[index];
-            }
-        }
-        return null;
+        var headings = Array.from(document.querySelectorAll('h1'));
+        var namedHeadings = name ? headings.filter(function (heading) {
+            return clean(heading.textContent).indexOf(name) !== -1;
+        }) : [];
+
+        return namedHeadings.some(includesSelection) || (headings.length === 1 && includesSelection(headings[0]));
     }
 
-    function selectionIsInTitle(title) {
-        var selection = window.getSelection && window.getSelection();
-        return selection && selection.rangeCount === 1 && !selection.isCollapsed
-            && clean(selection.toString()) !== ''
-            && title.contains(selection.getRangeAt(0).startContainer)
-            && title.contains(selection.getRangeAt(0).endContainer);
+    function getDialog() {
+        var dialog = document.querySelector('[data-ppo-offer]');
+        if (dialog) {
+            return dialog;
+        }
+        var template = document.querySelector('[data-ppo-dialog-template]');
+        var fallback = template && template.content && template.content.querySelector('[data-ppo-offer]');
+
+        return fallback ? document.body.appendChild(fallback.cloneNode(true)) : null;
     }
 
     function sendCopy(dialog) {
@@ -71,13 +89,12 @@
 
     document.addEventListener('copy', function (event) {
         var target = event.target;
-        if (target && target.closest && target.closest('input, textarea, [contenteditable]')) {
+        if (event.isTrusted === false || (target && target.closest && target.closest('input, textarea, [contenteditable]'))) {
             return;
         }
 
-        var dialog = document.querySelector('[data-ppo-offer]');
-        var title = dialog && getTitle(dialog);
-        if (!title || !selectionIsInTitle(title) || event.isTrusted === false || event.defaultPrevented) {
+        var dialog = getDialog();
+        if (!dialog || !selectedTitle(dialog)) {
             return;
         }
 
@@ -88,7 +105,7 @@
                 shownOnCopy = openDialog(dialog);
             }, 0);
         }
-    });
+    }, true);
 
     document.addEventListener('click', function (event) {
         var target = event.target;
@@ -96,13 +113,14 @@
             return;
         }
 
-        var dialog = document.querySelector('[data-ppo-offer]');
         var link = target.closest('[data-ppo-link]');
         if (link && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey
-            && openDialog(dialog)) {
+            && openDialog(getDialog())) {
             event.preventDefault();
         }
-        if (dialog && dialog.open && target.closest('[data-ppo-close]')) {
+        var close = target.closest('[data-ppo-close]');
+        var dialog = close && close.closest('[data-ppo-offer]');
+        if (dialog && dialog.open) {
             dialog.close();
         }
     });

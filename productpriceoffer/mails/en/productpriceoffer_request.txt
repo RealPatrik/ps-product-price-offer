@@ -1,9 +1,9 @@
-Price offer request
+Request for a better price
 
 Product: {txt_product_name}
 Product link: {txt_product_url}
 Competitor: {txt_competitor_name}
-Offer: {txt_offer_url}
+Offer link: {txt_offer_url}
 Price: {txt_offer_price} {txt_currency}
 Customer email: {txt_email}
 

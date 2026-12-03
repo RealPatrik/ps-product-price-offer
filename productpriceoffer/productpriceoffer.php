@@ -12,11 +12,14 @@ require_once __DIR__ . '/classes/PriceOfferStore.php';
 class ProductPriceOffer extends Module
 {
     private const SETTINGS = 'PPO_SETTINGS';
+    private const LEGACY_COPY = [
+        'title' => 'Našli ste tento produkt lacnejšie?',
+        'message' => 'Vybrané produkty ponúkame lacnejšie než porovnateľné e-shopy. Ak ste našli nižšiu cenu, pošlite nám odkaz. Cenu preveríme a ozveme sa vám so zvýhodnenou ponukou.',
+    ];
     private const DEFAULTS = [
         'mode' => 'store',
         'email' => '',
-        'title' => 'Našli ste tento produkt lacnejšie?',
-        'message' => 'Vybrané produkty ponúkame lacnejšie než porovnateľné e-shopy. Ak ste našli nižšiu cenu, pošlite nám odkaz. Cenu preveríme a ozveme sa vám so zvýhodnenou ponukou.',
+        'texts' => [],
         'selector' => '',
         'privacy_url' => '',
         'track' => true,
@@ -29,15 +32,20 @@ class ProductPriceOffer extends Module
     {
         $this->name = 'productpriceoffer';
         $this->tab = 'pricing_promotion';
-        $this->version = '0.1.1';
+        $this->version = '0.1.2';
         $this->author = 'Patrik Kramár';
         $this->bootstrap = true;
         $this->ps_versions_compliancy = ['min' => '9.2.0', 'max' => '9.2.99'];
         parent::__construct();
 
-        $this->displayName = 'Cenová ponuka pri kopírovaní';
-        $this->description = 'Zbiera žiadosti o lepšiu cenu a meria kopírovanie názvov produktov.';
-        $this->confirmUninstall = 'Odinštalovanie vymaže nastavenia, konkurentov, štatistiky aj uložené žiadosti. Ak chcete údaje ponechať, modul deaktivujte.';
+        $this->displayName = $this->trans('Price offer on copy', [], 'Modules.Productpriceoffer.Admin');
+        $this->description = $this->trans('Collects requests for a better price and tracks copying of product names.', [], 'Modules.Productpriceoffer.Admin');
+        $this->confirmUninstall = $this->trans('Uninstalling deletes settings, competitors, statistics and saved requests. To keep the data, disable the module.', [], 'Modules.Productpriceoffer.Admin');
+    }
+
+    public function isUsingNewTranslationSystem()
+    {
+        return true;
     }
 
     public function install()
@@ -45,7 +53,7 @@ class ProductPriceOffer extends Module
         if (!ProductPriceOfferStore::install() || !parent::install()) {
             return false;
         }
-        if (!$this->registerHook(['displayProductAdditionalInfo', 'displayFooterProduct', 'actionFrontControllerSetMedia'])) {
+        if (!$this->registerHook(['displayProductAdditionalInfo', 'displayFooterProduct', 'displayBeforeBodyClosingTag', 'actionFrontControllerSetMedia'])) {
             parent::uninstall();
 
             return false;
@@ -57,7 +65,7 @@ class ProductPriceOffer extends Module
     public function uninstall()
     {
         // Keep the module registered, but inactive in every shop, while its data is removed.
-        $error = 'Odinštalovanie modulu sa nedokončilo. Skontrolujte databázové záznamy a odinštalovanie zopakujte.';
+        $error = $this->trans('The module could not be fully uninstalled. Check the database logs and try again.', [], 'Modules.Productpriceoffer.Admin');
         try {
             if ($this->disable(true) && ProductPriceOfferStore::uninstall()
                 && Configuration::deleteByName(self::SETTINGS) && parent::uninstall()) {
@@ -80,8 +88,21 @@ class ProductPriceOffer extends Module
     {
         $encoded = (string) Configuration::get(self::SETTINGS, null, null, (int) $this->context->shop->id);
         $saved = json_decode((string) base64_decode($encoded, true), true);
+        if (!is_array($saved)) {
+            return self::DEFAULTS;
+        }
+        if (!isset($saved['texts'])) {
+            $default = (int) Configuration::get('PS_LANG_DEFAULT', null, null, (int) $this->context->shop->id);
+            foreach (self::LEGACY_COPY as $field => $original) {
+                $text = $saved[$field] ?? '';
+                if ($text !== '' && $text !== $original) {
+                    $saved['texts'][$default][$field] = $text;
+                }
+            }
+        }
+        unset($saved['title'], $saved['message']);
 
-        return is_array($saved) ? $saved + self::DEFAULTS : self::DEFAULTS;
+        return $saved + self::DEFAULTS;
     }
 
     public function addStyles(): void
@@ -94,8 +115,9 @@ class ProductPriceOffer extends Module
     {
         if (($this->context->controller->php_self ?? null) === 'product') {
             $this->addStyles();
+            // A versioned deferred script stays out of the theme's unversioned CCC bundle.
             $this->context->controller->registerJavascript('module-productpriceoffer', 'modules/' . $this->name
-                . '/views/js/offer.js', ['position' => 'bottom', 'priority' => 150]);
+                . '/views/js/offer.js', ['position' => 'bottom', 'priority' => 150, 'attributes' => 'defer', 'version' => $this->version]);
         }
     }
 
@@ -107,36 +129,67 @@ class ProductPriceOffer extends Module
         }
 
         $this->linkRendered = true;
-        $this->context->smarty->assign('ppo_link_url', $this->formUrl($offer['id']));
-
-        return $this->fetch('module:productpriceoffer/views/templates/hook/link.tpl');
+        return $this->renderDialog($offer, $this->formUrl($offer['id']), true);
     }
 
     public function hookDisplayFooterProduct(array $params): string
     {
         $offer = $this->offerFromHook($params);
+
+        return $this->renderFooterDialog($offer);
+    }
+
+    public function hookDisplayBeforeBodyClosingTag(array $params): string
+    {
+        if ($this->dialogRendered) {
+            return '';
+        }
+
+        return $this->renderFooterDialog($this->productOffer($this->currentProductId()));
+    }
+
+    private function renderFooterDialog(?array $offer): string
+    {
         if (!$offer || $this->dialogRendered) {
             return '';
         }
 
         $this->dialogRendered = true;
+        $link = $this->linkRendered ? '' : $this->formUrl($offer['id']);
+        $this->linkRendered = true;
+
+        return $this->renderDialog($offer, $link, false);
+    }
+
+    private function renderDialog(array $offer, string $link, bool $inert): string
+    {
         $this->context->smarty->assign($this->formVars($offer) + [
             'ppo_field_id' => 'ppo-popup',
-            'ppo_link_url' => $this->linkRendered ? '' : $this->formUrl($offer['id']),
+            'ppo_link_url' => $link,
+            'ppo_inert' => $inert,
         ]);
-        $this->linkRendered = true;
 
         return $this->fetch('module:productpriceoffer/views/templates/hook/offer.tpl');
     }
 
     private function offerFromHook(array $params): ?array
     {
-        if (($this->context->controller->php_self ?? null) !== 'product' || Tools::getValue('action') === 'quickview') {
-            return null;
-        }
         $id = (int) ($params['product']['id_product'] ?? 0);
 
-        return $id && $id === (int) Tools::getValue('id_product') ? $this->productOffer($id) : null;
+        return $id && $id === $this->currentProductId() ? $this->productOffer($id) : null;
+    }
+
+    private function currentProductId(): int
+    {
+        if (($this->context->controller->php_self ?? null) !== 'product' || Tools::getValue('action') === 'quickview') {
+            return 0;
+        }
+
+        $controller = $this->context->controller;
+
+        return method_exists($controller, 'getProduct')
+            ? (int) ($controller->getProduct()?->id ?? 0)
+            : (int) Tools::getValue('id_product');
     }
 
     public function productOffer(int $id): ?array
@@ -169,8 +222,12 @@ class ProductPriceOffer extends Module
         if ($settings['mode'] === 'mail' && !Validate::isEmail($settings['email'])) {
             return null;
         }
+        $texts = $settings['texts'][(int) $this->context->language->id] ?? [];
+        $settings['title'] = $texts['title'] ?? $this->trans('Have you found this product cheaper?', [], 'Modules.Productpriceoffer.Shop');
+        $settings['message'] = $texts['message'] ?? $this->trans('We offer selected products at lower prices than comparable online stores. If you have found a lower price, send us the link. We will check the price and get back to you with a better offer.', [], 'Modules.Productpriceoffer.Shop');
 
         return ['id' => $id, 'name' => (string) $product->name, 'competitors' => $competitors, 'settings' => $settings,
+            'category_id' => (int) $product->id_category_default,
             'currency' => (string) $this->context->currency->iso_code,
             'url' => $this->context->link->getProductLink($product)];
     }
@@ -285,11 +342,11 @@ class ProductPriceOffer extends Module
         }
 
         try {
-            return Mail::send((int) $this->context->language->id, 'productpriceoffer_request', 'Žiadosť o lepšiu cenu',
+            return Mail::send((int) $this->context->language->id, 'productpriceoffer_request', $this->trans('Request for a better price', [], 'Modules.Productpriceoffer.Shop'),
                 $variables, $recipient, null, null, null, null, null, _PS_MODULE_DIR_ . $this->name . '/mails/', false,
                 $shopId, null, $details['email']) === true;
         } catch (Throwable $exception) {
-            PrestaShopLogger::addLog('ProductPriceOffer: e-mail sa nepodarilo odoslať.', 2);
+            PrestaShopLogger::addLog('ProductPriceOffer: Could not send the offer request email.', 2);
 
             return false;
         }
@@ -298,27 +355,28 @@ class ProductPriceOffer extends Module
     public function getContent()
     {
         if (!$this->getPermission('configure')) {
-            return $this->displayError('Na nastavenie modulu nemáte oprávnenie.');
+            return $this->displayError($this->trans('You do not have permission to configure this module.', [], 'Modules.Productpriceoffer.Admin'));
         }
         if (Shop::isFeatureActive() && Shop::getContext() !== Shop::CONTEXT_SHOP) {
-            return $this->displayWarning('V prepínači multistore vyberte konkrétny obchod.');
+            return $this->displayWarning($this->trans('Select a specific shop in the multistore switcher.', [], 'Modules.Productpriceoffer.Admin'));
         }
 
         $url = $this->context->link->getAdminLink('AdminModules', true, [], ['configure' => $this->name]);
         $categories = $this->adminCategories();
+        $languages = Language::getLanguages(false, (int) $this->context->shop->id);
         $message = '';
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && self::posted('ppo_admin_action') !== '') {
             $tokens = SymfonyContainer::getInstance()?->get(UserTokenManager::class);
             if (!$tokens || !$tokens->isTokenValid()) {
-                return $this->displayError('Platnosť formulára vypršala. Obnovte stránku.');
+                return $this->displayError($this->trans('The form has expired. Refresh the page.', [], 'Modules.Productpriceoffer.Admin'));
             }
-            $error = $this->saveAdminAction($categories);
+            $error = $this->saveAdminAction($categories, $languages);
             if ($error === '') {
                 Tools::redirectAdmin($url . '&ppo_saved=1');
             }
             $message = $this->displayError($error);
         } elseif (Tools::getValue('ppo_saved') === '1') {
-            $message = $this->displayConfirmation('Zmeny boli uložené.');
+            $message = $this->displayConfirmation($this->trans('Changes saved.', [], 'Modules.Productpriceoffer.Admin'));
         }
 
         $store = $this->repository();
@@ -347,12 +405,15 @@ class ProductPriceOffer extends Module
         $statsPage = max(1, min(100000, (int) Tools::getValue('ppo_page')));
         $requestPage = max(1, min(100000, (int) Tools::getValue('ppo_requests')));
         [$totals, $stats] = $store->stats($from, $to, (int) $this->context->language->id, $statsPage, 25);
+        $displayedProducts = array_slice($stats, 0, 25);
+        $insights = $store->requestInsights($from, $to, (int) $this->context->language->id, array_column($displayedProducts, 'id_product'));
         // Fetch one row beyond the page to establish whether a next page exists.
         $requests = $store->requests($requestPage, 25);
         $statsUrl = $url . '&ppo_from=' . $from . '&ppo_to=' . $to;
         $this->context->smarty->assign([
             'ppo_admin_url' => $url,
             'ppo_settings' => $this->settings(),
+            'ppo_languages' => $languages,
             'ppo_competitors' => $competitors,
             'ppo_selected' => $selected,
             'ppo_categories' => $categories,
@@ -360,7 +421,8 @@ class ProductPriceOffer extends Module
             'ppo_from' => $from,
             'ppo_to' => $to,
             'ppo_totals' => $totals + ['copies' => 0, 'browsers' => 0, 'requests' => 0],
-            'ppo_stats' => array_slice($stats, 0, 25),
+            'ppo_stats' => $displayedProducts,
+            'ppo_insights' => $insights,
             'ppo_requests' => array_slice($requests, 0, 25),
             'ppo_stats_prev' => $statsPage > 1 ? $statsUrl . '&ppo_page=' . ($statsPage - 1) . '#ppo-statistics' : '',
             'ppo_stats_next' => count($stats) > 25 ? $statsUrl . '&ppo_page=' . ($statsPage + 1) . '#ppo-statistics' : '',
@@ -392,29 +454,48 @@ class ProductPriceOffer extends Module
             . $shopId . ' AND cl.id_lang = ' . $languageId . ' WHERE c.id_parent > 0 ORDER BY c.nleft, c.id_category') ?: [];
     }
 
-    private function saveAdminAction(array $categories): string
+    private function saveAdminAction(array $categories, array $languages): string
     {
         switch (self::posted('ppo_admin_action')) {
             case 'settings':
-                $settings = [];
-                foreach (['mode', 'email', 'title', 'message', 'selector', 'privacy_url'] as $name) {
+                $settings = $this->settings();
+                foreach (['mode', 'selector', 'privacy_url'] as $name) {
                     $settings[$name] = self::posted('ppo_' . $name);
                 }
                 $settings['track'] = self::posted('ppo_track') === '1';
-                if (!in_array($settings['mode'], ['store', 'mail', 'both'], true)
-                    || ($settings['mode'] !== 'store' && !Validate::isEmail($settings['email']))
-                    || ($settings['email'] !== '' && !Validate::isEmail($settings['email']))) {
-                    return 'Pre zvolený spôsob doručovania zadajte platnú e-mailovú adresu.';
+                if ($settings['mode'] !== 'store') {
+                    $settings['email'] = self::posted('ppo_email');
                 }
-                if ($settings['title'] === '' || $settings['message'] === '' || mb_strlen($settings['title']) > 120
-                    || mb_strlen($settings['message']) > 900 || mb_strlen($settings['selector']) > 250
+                if (!in_array($settings['mode'], ['store', 'mail', 'both'], true)
+                    || ($settings['mode'] !== 'store' && !Validate::isEmail($settings['email']))) {
+                    return $this->trans('Enter a valid recipient email address for the selected delivery method.', [], 'Modules.Productpriceoffer.Admin');
+                }
+                if (mb_strlen($settings['selector']) > 250
                     || mb_strlen($settings['privacy_url']) > 2000
                     || ($settings['privacy_url'] !== '' && !self::urlDomain($settings['privacy_url']))) {
-                    return 'Skontrolujte nadpis, text ponuky, selektor a adresu zásad ochrany údajov.';
+                    return $this->trans('Check the title, offer text, selector and privacy policy URL.', [], 'Modules.Productpriceoffer.Admin');
+                }
+                foreach ($languages as $language) {
+                    $id = (int) $language['id_lang'];
+                    foreach (['title' => 120, 'message' => 900] as $field => $limit) {
+                        $text = $_POST['ppo_texts'][$id][$field] ?? null;
+                        if ($text === null) {
+                            continue;
+                        }
+                        if (!is_string($text) || !mb_check_encoding($text, 'UTF-8') || mb_strlen(trim($text)) > $limit) {
+                            return $this->trans('Check the title, offer text, selector and privacy policy URL.', [], 'Modules.Productpriceoffer.Admin');
+                        }
+                        $text = trim($text);
+                        if ($text === '') {
+                            unset($settings['texts'][$id][$field]);
+                        } else {
+                            $settings['texts'][$id][$field] = $text;
+                        }
+                    }
                 }
 
                 return Configuration::updateValue(self::SETTINGS, base64_encode(json_encode($settings, JSON_INVALID_UTF8_SUBSTITUTE)), false,
-                    null, (int) $this->context->shop->id) ? '' : 'Nastavenia sa nepodarilo uložiť.';
+                    null, (int) $this->context->shop->id) ? '' : $this->trans('Settings could not be saved.', [], 'Modules.Productpriceoffer.Admin');
 
             case 'competitor':
                 $name = self::posted('ppo_competitor_name');
@@ -423,16 +504,16 @@ class ProductPriceOffer extends Module
                 $selection = $_POST['ppo_category_ids'] ?? [];
                 $ids = is_array($selection) ? array_intersect(array_column($categories, 'id_category'), array_filter($selection, 'is_string')) : [];
                 if ($name === '' || mb_strlen($name) > 120 || !$domain || ($active && !$ids)) {
-                    return 'Zadajte názov a doménu e-shopu. Aktívnemu e-shopu vyberte aspoň jednu kategóriu.';
+                    return $this->trans('Enter the store name and domain. Select at least one category for an active store.', [], 'Modules.Productpriceoffer.Admin');
                 }
                 $id = max(0, (int) self::posted('ppo_competitor_id'));
 
                 return $this->repository()->saveCompetitor($id, $name, $domain, $active, $ids)
-                    ? '' : 'E-shop sa nepodarilo uložiť.';
+                    ? '' : $this->trans('The store could not be saved.', [], 'Modules.Productpriceoffer.Admin');
 
             case 'erase':
                 return $this->repository()->eraseDetails((int) self::posted('ppo_request_id'))
-                    ? '' : 'Údaje žiadosti sa nepodarilo vymazať.';
+                    ? '' : $this->trans('Request details could not be erased.', [], 'Modules.Productpriceoffer.Admin');
 
             case 'filter':
                 $from = $this->validDate(self::posted('ppo_from'), date('Y-m-d', strtotime('-29 days')));
@@ -442,6 +523,6 @@ class ProductPriceOffer extends Module
                 break;
         }
 
-        return 'Neznáma akcia.';
+        return $this->trans('Unknown action.', [], 'Modules.Productpriceoffer.Admin');
     }
 }
