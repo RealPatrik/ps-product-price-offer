@@ -1,0 +1,252 @@
+<?php
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
+final class ProductPriceOfferStore
+{
+    private Db $db;
+
+    public function __construct(private int $shopId)
+    {
+        $this->db = Db::getInstance();
+    }
+
+    private static function table(string $name): string
+    {
+        return '`' . _DB_PREFIX_ . 'ppo_' . $name . '`';
+    }
+
+    private static function literal(string $value): string
+    {
+        return "'" . pSQL($value, true) . "'";
+    }
+
+    public static function install(): bool
+    {
+        $definitions = [
+            'competitor' => "
+                id_competitor INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                id_shop INT UNSIGNED NOT NULL,
+                name VARCHAR(120) NOT NULL,
+                domain VARCHAR(253) CHARACTER SET ascii NOT NULL,
+                active TINYINT UNSIGNED NOT NULL DEFAULT 1,
+                PRIMARY KEY (id_competitor), KEY (id_shop, active)",
+            'category' => "
+                id_competitor INT UNSIGNED NOT NULL,
+                id_category INT UNSIGNED NOT NULL,
+                PRIMARY KEY (id_competitor, id_category), KEY (id_category)",
+            'copy' => "
+                id_shop INT UNSIGNED NOT NULL,
+                id_product INT UNSIGNED NOT NULL,
+                browser_id CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+                copied_on DATE NOT NULL,
+                copies SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+                PRIMARY KEY (id_shop, copied_on, id_product, browser_id)",
+            'request' => "
+                id_request BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                id_shop INT UNSIGNED NOT NULL,
+                id_product INT UNSIGNED NOT NULL,
+                nonce CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+                created_at DATETIME NOT NULL,
+                accepted TINYINT UNSIGNED NOT NULL DEFAULT 0,
+                mail_status VARCHAR(12) CHARACTER SET ascii NOT NULL,
+                email VARCHAR(254) NULL,
+                product_name VARCHAR(255) NULL,
+                competitor_name VARCHAR(120) NULL,
+                offer_url TEXT NULL,
+                offer_price DECIMAL(12,2) NULL,
+                currency CHAR(3) CHARACTER SET ascii NULL,
+                note VARCHAR(1000) NULL,
+                PRIMARY KEY (id_request), UNIQUE KEY (id_shop, nonce),
+                KEY (id_shop, accepted, created_at, id_product), KEY (id_shop, id_request)",
+            'limit' => "
+                bucket CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+                expires_at INT UNSIGNED NOT NULL,
+                hits SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+                PRIMARY KEY (bucket), KEY (expires_at)",
+        ];
+
+        foreach ($definitions as $name => $definition) {
+            if (!Db::getInstance()->execute('CREATE TABLE IF NOT EXISTS ' . self::table($name)
+                . ' (' . $definition . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4')) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static function uninstall(): bool
+    {
+        return Db::getInstance()->execute('DROP TABLE IF EXISTS ' . implode(', ', array_map(
+            self::table(...), ['category', 'competitor', 'copy', 'request', 'limit']
+        )));
+    }
+
+    public function competitors(): array
+    {
+        return $this->db->executeS('SELECT * FROM ' . self::table('competitor')
+            . ' WHERE id_shop = ' . $this->shopId . ' ORDER BY name, id_competitor') ?: [];
+    }
+
+    public function competitorCategories(): array
+    {
+        $rows = $this->db->executeS('SELECT m.id_competitor, m.id_category FROM ' . self::table('category') . ' m
+            INNER JOIN ' . self::table('competitor') . ' c ON c.id_competitor = m.id_competitor
+            WHERE c.id_shop = ' . $this->shopId) ?: [];
+        $result = [];
+        foreach ($rows as $row) {
+            $result[$row['id_competitor']][] = (int) $row['id_category'];
+        }
+
+        return $result;
+    }
+
+    public function availableCompetitors(int $productId): array
+    {
+        return $this->db->executeS('SELECT DISTINCT c.id_competitor, c.name, c.domain
+            FROM ' . self::table('competitor') . ' c
+            INNER JOIN ' . self::table('category') . ' m ON m.id_competitor = c.id_competitor
+            INNER JOIN `' . _DB_PREFIX_ . 'category_product` cp ON cp.id_category = m.id_category
+            INNER JOIN `' . _DB_PREFIX_ . 'category_shop` cs ON cs.id_category = m.id_category AND cs.id_shop = c.id_shop
+            WHERE c.active = 1 AND c.id_shop = ' . $this->shopId . ' AND cp.id_product = ' . $productId
+            . ' ORDER BY c.name, c.id_competitor') ?: [];
+    }
+
+    public function saveCompetitor(int $id, string $name, string $domain, bool $active, array $categoryIds): bool
+    {
+        if (!$this->db->execute('START TRANSACTION')) {
+            return false;
+        }
+        try {
+            $values = ['name' => pSQL($name, true), 'domain' => pSQL($domain), 'active' => (int) $active];
+            if ($id === 0) {
+                if (!$this->db->insert('ppo_competitor', $values + ['id_shop' => $this->shopId])) {
+                    return false;
+                }
+                $id = (int) $this->db->Insert_ID();
+            } else {
+                $where = 'id_competitor = ' . $id . ' AND id_shop = ' . $this->shopId;
+                if (!$this->db->executeS('SELECT id_competitor FROM ' . self::table('competitor') . ' WHERE ' . $where . ' FOR UPDATE', true, false)
+                    || !$this->db->update('ppo_competitor', $values, $where)) {
+                    return false;
+                }
+            }
+
+            if (!$this->db->delete('ppo_category', 'id_competitor = ' . $id)) {
+                return false;
+            }
+            $rows = [];
+            foreach ($categoryIds as $categoryId) {
+                $rows[] = ['id_competitor' => $id, 'id_category' => (int) $categoryId];
+            }
+
+            return (!$rows || $this->db->insert('ppo_category', $rows)) && $this->db->execute('COMMIT');
+        } finally {
+            $this->db->execute('ROLLBACK');
+        }
+    }
+
+    public function recordCopy(int $productId, string $browserId): bool
+    {
+        return $this->db->execute('INSERT INTO ' . self::table('copy') . ' (id_shop, id_product, browser_id, copied_on)
+            VALUES (' . $this->shopId . ', ' . $productId . ', ' . self::literal($browserId) . ', ' . self::literal(date('Y-m-d')) . ')
+            ON DUPLICATE KEY UPDATE copies = LEAST(copies + 1, 1000)');
+    }
+
+    public function allowRequest(string $key): bool
+    {
+        // Keep only an expiring keyed digest of the connection address for rate limiting.
+        $now = time();
+        $hour = intdiv($now, 3600);
+        $bucket = hash_hmac('sha256', $this->shopId . '|' . $hour . '|' . $key, _COOKIE_KEY_);
+        $table = self::table('limit');
+        $this->db->execute("DELETE FROM $table WHERE expires_at < $now LIMIT 100");
+
+        if (!$this->db->execute("INSERT INTO $table (bucket, expires_at) VALUES (" . self::literal($bucket) . ', '
+            . (($hour + 1) * 3600) . ') ON DUPLICATE KEY UPDATE hits = IF(hits < 30, hits + 1, hits)')) {
+            return false;
+        }
+
+        return $this->db->Affected_Rows() > 0;
+    }
+
+    public function request(string $nonce): ?array
+    {
+        return $this->db->getRow('SELECT id_request, accepted, mail_status FROM ' . self::table('request')
+            . ' WHERE id_shop = ' . $this->shopId . ' AND nonce = ' . self::literal($nonce), false) ?: null;
+    }
+
+    public function createRequest(int $productId, string $nonce, bool $store, bool $mail, array $details): bool
+    {
+        $values = ['id_shop' => $this->shopId, 'id_product' => $productId, 'nonce' => pSQL($nonce),
+            'created_at' => date('Y-m-d H:i:s'), 'accepted' => (int) $store,
+            'mail_status' => $mail ? 'sending' : 'off'];
+        if ($store) {
+            foreach ($details as $key => $value) {
+                $values[$key] = pSQL($value, true);
+            }
+        }
+
+        return $this->db->insert('ppo_request', $values, false, false, Db::INSERT_IGNORE)
+            && $this->db->Affected_Rows() === 1;
+    }
+
+    public function retryMail(int $id): bool
+    {
+        return $this->db->update('ppo_request', ['mail_status' => 'sending'], 'id_shop = ' . $this->shopId
+            . ' AND id_request = ' . $id . " AND accepted = 0 AND mail_status = 'failed'")
+            && $this->db->Affected_Rows() === 1;
+    }
+
+    public function finishMail(string $nonce, bool $sent): bool
+    {
+        $values = ['mail_status' => $sent ? 'sent' : 'failed'];
+        if ($sent) {
+            $values['accepted'] = 1;
+        }
+
+        return $this->db->update('ppo_request', $values, 'id_shop = ' . $this->shopId
+            . ' AND nonce = ' . self::literal($nonce));
+    }
+
+    public function requests(int $page, int $size): array
+    {
+        return $this->db->executeS('SELECT * FROM ' . self::table('request')
+            . ' WHERE id_shop = ' . $this->shopId . ' AND email IS NOT NULL ORDER BY id_request DESC LIMIT '
+            . ($page - 1) * $size . ', ' . ($size + 1)) ?: [];
+    }
+
+    public function eraseDetails(int $id): bool
+    {
+        return $this->db->execute('UPDATE ' . self::table('request') . ' SET email = NULL, product_name = NULL,
+            competitor_name = NULL, offer_url = NULL, offer_price = NULL, currency = NULL, note = NULL
+            WHERE id_shop = ' . $this->shopId . ' AND id_request = ' . $id . ' AND email IS NOT NULL')
+            && $this->db->Affected_Rows() === 1;
+    }
+
+    public function stats(string $from, string $to, int $languageId, int $page, int $size): array
+    {
+        $copy = 'SELECT id_product, SUM(copies) AS copies, COUNT(DISTINCT browser_id) AS browsers, 0 AS requests FROM ' . self::table('copy')
+            . ' WHERE id_shop = ' . $this->shopId . ' AND copied_on BETWEEN ' . self::literal($from)
+            . ' AND ' . self::literal($to) . ' GROUP BY id_product';
+        $request = 'SELECT id_product, 0 AS copies, 0 AS browsers, COUNT(*) AS requests FROM ' . self::table('request')
+            . ' WHERE id_shop = ' . $this->shopId . ' AND accepted = 1 AND created_at >= ' . self::literal($from . ' 00:00:00')
+            . ' AND created_at <= ' . self::literal($to . ' 23:59:59') . ' GROUP BY id_product';
+        $combined = '(' . $copy . ' UNION ALL ' . $request . ') s';
+        $totals = $this->db->getRow('SELECT COALESCE(SUM(copies), 0) AS copies,
+            COALESCE(SUM(requests), 0) AS requests FROM ' . $combined) ?: [];
+        $totals['browsers'] = (int) $this->db->getValue('SELECT COUNT(DISTINCT browser_id) FROM '
+            . self::table('copy') . ' WHERE id_shop = ' . $this->shopId . ' AND copied_on BETWEEN '
+            . self::literal($from) . ' AND ' . self::literal($to));
+        $products = $this->db->executeS('SELECT s.id_product, MAX(pl.name) AS name, SUM(s.copies) AS copies,
+            SUM(s.browsers) AS browsers, SUM(s.requests) AS requests FROM ' . $combined . '
+            LEFT JOIN `' . _DB_PREFIX_ . 'product_lang` pl ON pl.id_product = s.id_product AND pl.id_shop = '
+            . $this->shopId . ' AND pl.id_lang = ' . $languageId . ' GROUP BY s.id_product
+            ORDER BY copies DESC, requests DESC, s.id_product LIMIT ' . ($page - 1) * $size . ', ' . ($size + 1));
+
+        return [$totals ?: [], $products ?: []];
+    }
+}

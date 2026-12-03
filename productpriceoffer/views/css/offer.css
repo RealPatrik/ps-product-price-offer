@@ -1,0 +1,39 @@
+.ppo-link-wrap { margin-block: 0.75rem; }
+.ppo-link { text-decoration: underline; text-underline-offset: 0.15em; }
+.ppo-dialog:not([open]), .ppo-dialog [hidden], .ppo-form [hidden] { display: none !important; }
+.ppo-dialog {
+  box-sizing: border-box;
+  width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  color: #242424;
+  background: #fff;
+  border: 0;
+  border-radius: 0.625rem;
+  box-shadow: 0 0.75rem 3rem rgb(0 0 0 / 25%);
+}
+.ppo-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.ppo-dialog-inner { position: relative; padding: 1.5rem; }
+.ppo-dialog h2 { margin: 0 2.25rem 0.75rem 0; font-size: 1.375rem; }
+.ppo-close {
+  position: absolute;
+  inset-block-start: 0.65rem;
+  inset-inline-end: 0.65rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font-size: 1.625rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.ppo-page { max-width: 39rem; }
+.ppo-message { white-space: pre-line; }
+.ppo-form { display: grid; gap: 0.75rem; margin-block: 1rem 0; }
+.ppo-form label { display: block; margin-block-end: 0.25rem; }
+.ppo-form .form-control { width: 100%; }
+.ppo-form .ppo-privacy { margin: 0; font-size: 0.875rem; }
