@@ -1,6 +1,8 @@
 (function () {
     'use strict';
 
+    var COPY_OPEN_DELAY = 500;
+
     function clean(text) {
         return text.replace(/[\u200B\u00AD]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
     }
@@ -91,6 +93,7 @@
     }
 
     var shownOnCopy = false;
+    var copyOpenTimer = null;
 
     function openDialog(dialog) {
         if (!dialog || typeof dialog.showModal !== 'function') {
@@ -110,16 +113,18 @@
         }
     }
 
-    function handleCopiedTitle(dialog) {
+    function handleCopiedTitle(dialog, copiedAt) {
         if (!dialog) {
             return;
         }
         sendCopy(dialog);
-        if (!shownOnCopy) {
-            // Let the browser finish the native copy before moving focus into the dialog.
-            window.setTimeout(function () {
+        if (!shownOnCopy && copyOpenTimer === null) {
+            // Count time spent fetching the form toward the pause after copying.
+            var remainingDelay = Math.max(0, COPY_OPEN_DELAY - (Date.now() - copiedAt));
+            copyOpenTimer = window.setTimeout(function () {
+                copyOpenTimer = null;
                 shownOnCopy = openDialog(dialog);
-            }, 0);
+            }, remainingDelay);
         }
     }
 
@@ -129,13 +134,16 @@
             return;
         }
 
+        var copiedAt = Date.now();
         var dialog = getDialog();
         if (dialog && selectedTitle(dialog.getAttribute('data-title-selector'), dialog.getAttribute('data-product-name'))) {
-            handleCopiedTitle(dialog);
+            handleCopiedTitle(dialog, copiedAt);
         } else if (!dialog && window.productPriceOffer && window.fetch && typeof DOMParser !== 'undefined') {
             var offer = window.productPriceOffer;
             if (selectedTitle(offer.selector, offer.name)) {
-                loadDialog(offer.dialogUrl).then(handleCopiedTitle);
+                loadDialog(offer.dialogUrl).then(function (loadedDialog) {
+                    handleCopiedTitle(loadedDialog, copiedAt);
+                });
             }
         }
     }, true);
@@ -150,6 +158,11 @@
         if (link && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey
             && openDialog(getDialog())) {
             event.preventDefault();
+            if (copyOpenTimer !== null) {
+                window.clearTimeout(copyOpenTimer);
+                copyOpenTimer = null;
+                shownOnCopy = true;
+            }
         }
         var close = target.closest('[data-ppo-close]');
         var dialog = close && close.closest('[data-ppo-offer]');

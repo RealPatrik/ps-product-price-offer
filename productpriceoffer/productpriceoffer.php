@@ -34,7 +34,7 @@ class ProductPriceOffer extends Module
     {
         $this->name = 'productpriceoffer';
         $this->tab = 'pricing_promotion';
-        $this->version = '0.1.4';
+        $this->version = '0.1.5';
         $this->author = 'Patrik Kramár';
         $this->bootstrap = true;
         $this->ps_versions_compliancy = ['min' => '9.2.0', 'max' => '9.2.99'];
@@ -126,6 +126,8 @@ class ProductPriceOffer extends Module
             'dialogUrl' => $this->formUrl($offer['id'], ['ppo_fragment' => '1']),
         ]]);
         $this->addStyles();
+        $this->context->controller->registerStylesheet('module-productpriceoffer-motion', 'modules/' . $this->name
+            . '/views/css/offer-motion.css', ['media' => 'all', 'priority' => 151, 'version' => $this->version]);
         // The script must stay out of the theme's unversioned CCC bundle.
         $this->context->controller->registerJavascript('module-productpriceoffer', 'modules/' . $this->name
             . '/views/js/offer.js', ['position' => 'bottom', 'priority' => 150, 'attributes' => 'defer',

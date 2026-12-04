@@ -30,7 +30,7 @@
           </div>
         {/if}
         <p class="ppo-message">{$ppo_offer.settings.message|escape:'html':'UTF-8'}</p>
-        {include file='module:productpriceoffer/views/templates/front/form.tpl'}
+        {include file='module:productpriceoffer/views/templates/front/form.tpl' ppo_show_note=true}
       {/if}
     {/if}
   </div>

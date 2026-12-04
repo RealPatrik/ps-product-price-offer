@@ -28,9 +28,9 @@ Import nahradí priradenie kategórií iba pri riadkoch zo súboru. Existujúce 
 
 ## Správanie na produkte
 
-- Modul zachytáva kopírovanie textu označeného v názve produktu. Po prvom kopírovaní na otvorenej stránke zobrazí okno. Bežné kopírovanie do schránky pokračuje. Pri manuálnom otvorení sa kopírovanie nepripočíta.
+- Modul zachytáva kopírovanie textu označeného v názve produktu. Po prvom kopírovaní na otvorenej stránke zobrazí okno približne po pol sekunde. Bežné kopírovanie do schránky pokračuje. Pri manuálnom otvorení sa okno zobrazí hneď a kopírovanie sa nepripočíta. Animácia rešpektuje nastavenie obmedzeného pohybu v zariadení.
 - Na téme s podporovaným zobrazovacím bodom je dostupný odkaz **Našli ste nižšiu cenu? Požiadajte o lepšiu ponuku**. Bez JavaScriptu alebo podpory okna otvorí samostatnú stránku s formulárom. Pre odoslanie formulára je potrebná funkčná cookie obchodu.
-- Formulár vyžaduje e-shop, odkaz v jeho doméne, cenu v mene zobrazenej pri produkte a e-mail. Poznámka je nepovinná. Cenovú požiadavku vyhodnocuje obsluha obchodu. Modul nemení ceny ani nevytvára zľavový kupón.
+- Formulár vyžaduje e-shop, odkaz v jeho doméne, cenu v mene zobrazenej pri produkte a e-mail. Voliteľná poznámka je dostupná na samostatnej stránke formulára. Cenovú požiadavku vyhodnocuje obsluha obchodu. Modul nemení ceny ani nevytvára zľavový kupón.
 - Pri odosielaní iba e-mailom sa v databáze uložia počítadlá a údaje na štatistiky cien, produktov, kategórií a konkurentov. E-mail zákazníka, odkaz a poznámka sa ukladajú do zoznamu žiadostí iba v režimoch s ukladaním.
 - V režime **Ukladať a posielať e-mailom** ostane žiadosť dostupná v administrácii aj pri zlyhaní e-mailu. Stav odoslania vidno pri žiadosti. Vymazaním údajov žiadosti sa zachová jej počet v štatistikách.
 

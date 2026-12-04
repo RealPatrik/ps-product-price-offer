@@ -33,10 +33,12 @@
     <input class="form-control" id="{$ppo_field_id|escape:'html':'UTF-8'}-email" type="email" name="ppo_email"
            value="{$ppo_values.email|escape:'html':'UTF-8'}" autocomplete="email" maxlength="254" required>
   </div>
-  <div>
-    <label for="{$ppo_field_id|escape:'html':'UTF-8'}-note">{l s='Note (optional)' d='Modules.Productpriceoffer.Shop'}</label>
-    <textarea class="form-control" id="{$ppo_field_id|escape:'html':'UTF-8'}-note" name="ppo_note" rows="2" maxlength="1000">{$ppo_values.note|escape:'html':'UTF-8'}</textarea>
-  </div>
+  {if $ppo_show_note}
+    <div>
+      <label for="{$ppo_field_id|escape:'html':'UTF-8'}-note">{l s='Note (optional)' d='Modules.Productpriceoffer.Shop'}</label>
+      <textarea class="form-control" id="{$ppo_field_id|escape:'html':'UTF-8'}-note" name="ppo_note" rows="2" maxlength="1000">{$ppo_values.note|escape:'html':'UTF-8'}</textarea>
+    </div>
+  {/if}
   <p class="ppo-privacy">
     {l s='We will use your email address to respond to your request.' d='Modules.Productpriceoffer.Shop'}
     {if $ppo_offer.settings.privacy_url}

@@ -11,7 +11,7 @@
     <button class="ppo-close" type="button" aria-label="{$smarty.capture.ppo_close_label|escape:'html':'UTF-8'}" autofocus data-ppo-close>&times;</button>
     <h2 id="ppo-popup-heading">{$ppo_offer.settings.title|escape:'html':'UTF-8'}</h2>
     <p class="ppo-message">{$ppo_offer.settings.message|escape:'html':'UTF-8'}</p>
-    {include file='module:productpriceoffer/views/templates/front/form.tpl'}
+    {include file='module:productpriceoffer/views/templates/front/form.tpl' ppo_show_note=false}
   </div>
 </dialog>
 {if $ppo_inert}</template>{/if}
